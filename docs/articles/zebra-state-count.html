@@ -199,10 +199,13 @@ They describe that budget and draw; their stability to other budgets has
 not been established. The movement-only sensitivity experiment in the
 article uses a different proposal and does not validate this budget for
 the vegetation models.</p>
-<p><code><a href="../reference/ssf_blocks.html">ssf_blocks()</a></code> places chronological cuts near thirds of
-the track, while keeping each uninterrupted segment whole. Each block is
-reserved once. The other two blocks supply the training data, including
-all starting values.</p>
+<p>The numeric <code>time</code> column records the step endpoint in
+seconds since the first endpoint in the prepared track. Consecutive
+observations within a segment are 1,800 seconds (30 minutes) apart.
+<code><a href="../reference/ssf_blocks.html">ssf_blocks()</a></code> follows the order of the observed rows and
+places the cuts near thirds of the step count, keeping each segment
+whole. Each block is reserved once. The other two blocks supply the
+training data, including all starting values.</p>
 <table class="table">
 <thead><tr class="header">
 <th align="right">Block</th>
