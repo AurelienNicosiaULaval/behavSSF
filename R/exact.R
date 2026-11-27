@@ -11,12 +11,29 @@
 #'   Optional relative_target_bearing, or target_bearing and previous_bearing,
 #'   describes the prospective target direction. Optional target_active is
 #'   logical; FALSE removes its directional effect when direction is undefined.
-#' @param id Name of the independent segment column.
-#' @param time Optional numeric or POSIXct time column.
-#' @param expected_interval Optional positive interval between consecutive
-#'   observations in a segment, in seconds for POSIXct times.
-#' @param density_measure Required: area or step_angle. This determines the
-#'   reference measure of the exact likelihood, not an importance proposal.
+#' @param id Name of the column identifying independent, uninterrupted segments.
+#' @param time Optional name of a numeric or POSIXct observation time column.
+#'   When supplied, times must increase within each segment.
+#' @param expected_interval Optional positive interval used to check the spacing
+#'   of consecutive observations within each segment. Requires `time`. Use the
+#'   units of the numeric time column, or seconds for POSIXct times. A different
+#'   interval raises an error; this argument does not resample the track.
+#' @param density_measure Required reference measure for the fitted density.
+#'   Use `"area"` for density per unit planar area (`dx dy`), or `"step_angle"`
+#'   for joint density in step length and turning angle (`dr dtheta`).
+#' @section Choosing the density measure:
+#' With `density_measure = "area"`, the likelihood describes where a step ends
+#' in the plane. With `"step_angle"`, it describes the step's length and turn
+#' jointly. Since `dx dy = r dr dtheta`, the two densities differ by the step
+#' length `r`. They can describe the same spatial model when the kernel is
+#' converted consistently; changing this argument alone does not convert a model.
+#'
+#' This constructor uses observed steps without control points or proposal
+#' weights. The argument declares the measure for the exact likelihood and
+#' movement summaries. It does not choose a step-length distribution or change
+#' the observed lengths and angles. See [prepare_ssf_data()] when controls and
+#' their sampling densities are supplied, and [convert_movement_coefficients()]
+#' for conversion of canonical movement coefficients between measures.
 #' @return An ssf_steps data frame with canonical covariates and metadata.
 #' @export
 prepare_ssf_steps <- function(data, density_measure, id = "ID", time = NULL,

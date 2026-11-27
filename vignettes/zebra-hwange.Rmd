@@ -25,11 +25,37 @@ Simon Chamaillé-Jammes provided the GPS track and vegetation raster used in
 the [Klappstein et al. archive](https://doi.org/10.5281/zenodo.7872602),
 distributed under CC BY 4.0.
 
-## Fit the models
+## Prepare the data
 
-The prepared data give each step's length and turning angle, along with the
-direction to the nearest grassland cell from the start of the step. This
-makes the target available before the zebra moves.
+We start from the case/control table and vegetation raster in the
+[Bouderbala et al. archive, version 2](https://doi.org/10.6084/m9.figshare.34077912.v2).
+This table already contains 6,893 observed steps and their archived controls;
+it is not a file of raw GPS fixes. The full preparation is in
+`data-raw/prepare-zebra.R` in the source repository.
+
+The script splits the archived table whenever the step counter jumps by
+anything other than zero or one. It retains stretches with at least 420
+rows, counting both observed and control rows, then selects the observed
+steps. A new segment begins when the archived stretch changes, the endpoint
+times are not 1,800 seconds apart, or the next origin differs from the
+preceding endpoint by more than 1e-8 km in either coordinate. This gives
+6,377 steps in 28 segments.
+
+Lengths and turning angles are taken from the archive, in kilometres and
+radians. The map coordinates are already in kilometres; we subtract the
+first retained step origin from all starts and ends. `time` records endpoint
+time in seconds since the first retained endpoint. For each origin, we find
+the nearest cell centre coded as grassland in the vegetation raster. Its
+bearing is held fixed for the observed step and all alternatives, so the
+target is known before the zebra moves. Archived controls are not reused:
+this vignette uses exact normalisation, and the article's matched experiment
+draws new common controls.
+
+This vignette uses all 6,377 prepared steps. The matched analysis in the
+article removes two singleton segments, leaving 6,375 steps in 26 segments.
+`prepare_ssf_steps()` checks and structures these already prepared steps.
+
+## Fit the models
 
 ```{r fit}
 library(behavSSF)
@@ -46,6 +72,19 @@ result <- fit_guided_ssf(
 )
 print(result, step_scale = 1000, step_unit = "m")
 ```
+
+`density_measure = "area"` declares a density per unit area in the plane;
+`"step_angle"` would declare a joint density in length and turning angle.
+The kernel coefficients depend on this convention, so changing the argument
+alone does not convert a model. `convention = "area"` uses the same measure
+when checking the fitted states. `normalization = "exact"` integrates the
+compatible movement kernel analytically, without sampled control points.
+
+`time = "time"` names the observation time column. `expected_interval = 1800`
+checks the 30-minute spacing within each segment. `target` names the directional
+covariate defined from the step origin. `n_starts = 8` tries eight starting
+values per multi-state candidate, `short_iter` and `long_iter` limit the short searches and the final
+optimisation, and `seed` makes the search reproducible.
 
 With the default taxonomy, the function first tries habitat-directed
 travelling (HDT), foraging and resting. The travelling state must have

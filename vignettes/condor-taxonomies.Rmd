@@ -11,7 +11,15 @@ Can the turns in a condor's GPS track distinguish curved flight from directed fl
 
 ## GPS data
 
-Kuzco's GPS fixes come from the flight dataset of [Keskin et al. (2024)](https://doi.org/10.5281/zenodo.12607008), distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The associated study distinguishes thermalling and gliding using path curvature and vertical speed. Our prepared subset contains 1,304 steps in 17 segments across seven dates. It uses measured fixes near a five-second clock, omits intervals whose endpoints have source ground speed below 3 m/s, splits gaps and retains segments with at least 12 fitted steps. Coordinates are relative to a daily origin. [Keskin et al. (2025)](https://doi.org/10.1016/j.isci.2025.112090)
+Kuzco's records come from `Vultur_gryphus.csv` in the flight dataset of [Keskin et al. (2024)](https://doi.org/10.5281/zenodo.12607008), distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The file contains 31,569 archived rows for Kuzco across seven dates in 2018. The associated study distinguishes thermalling and gliding using path curvature and vertical speed. [Keskin et al. (2025)](https://doi.org/10.1016/j.isci.2025.112090)
+
+The extraction is implemented in `data-raw/prepare-condor.R` in the source repository. Within each date, we sort the records by time and set a nominal five-second clock starting at zero. For each clock point, we take the nearest archived record only if it is within 0.15 seconds and both `to_impute` and `to_discard` are `"False"`. This retains 2,040 measured fixes. We keep their recorded coordinates and do not interpolate new positions.
+
+An interval is valid when the fixes occupy consecutive clock points, its horizontal distance is finite and positive, and the source ground speed at both endpoints is at least 3 m/s. A step also needs a valid preceding interval to define its turn. Gaps and invalid intervals break segments; segments with fewer than 12 such steps are removed. The prepared file contains 1,304 steps in 17 segments across the same seven dates.
+
+The projected coordinates are retained as supplied, in metres. Horizontal lengths are calculated from them and converted to kilometres; turning angles are in radians. `seconds` is the nominal endpoint time within each date. `altitude_m` is the recorded endpoint elevation, and `vertical_m_s` is its change divided by the actual elapsed time. At each step midpoint, the nearest archived curvature and vertical-speed record gives a descriptive proxy: absolute curvature above 0.01 with ascent gives Thermalling proxy, and below 0.01 with descent gives Gliding proxy. Other cases are unlabelled. These proxies share movement information with the model and are not independent behavioural observations.
+
+The CSV loaded below already contains these prepared steps. `prepare_ssf_steps()` checks their structure and five-second spacing before fitting.
 
 ```{r setup, message=FALSE, warning=FALSE}
 library(behavSSF)
@@ -196,8 +204,13 @@ An ecologist can add any estimable covariate or interaction. For this bird,
 we have altitude measurements along the observed path, but no altitude for
 hypothetical control endpoints. We therefore use altitude at the start of
 a step, obtained from the preceding recorded endpoint within a segment.
-The first step of each segment is omitted, leaving 1,287 steps. Altitude
-is centred at its median and expressed per 100 metres.
+The first step of each of the 17 segments is omitted because the prepared
+file does not contain its preceding endpoint altitude. This leaves 1,287
+steps in the same 17 segments, without borrowing values across gaps.
+Altitude is centred at the median origin altitude, 266 m, and expressed per
+100 metres. This additional preparation is in the supplied
+`extdata/condor-context.R` script; the full fitting run is in
+`data-raw/fit-condor-context.R` in the source repository.
 
 A direct altitude term would be identical for all alternatives at that
 step and cancel from the choice probability. Its interaction with

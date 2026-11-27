@@ -20,15 +20,21 @@ prepare_ssf_data(
 \item{data}{A data frame of observed and control steps.}
 
 \item{id, stratum, observed, weight}{Names of the segment, choice set,
-binary observation, and positive sampling density columns. Weights may
+binary observation, and positive sampling density columns. The sampling
+density must be evaluated at every row, including the observed step.
+Weights may
 be proportional to the conditioned proposal within a choice set when
 interpreting conditional choice probabilities. Absolute emission densities
 require the correctly normalised proposal on the availability domain.}
 
 \item{time}{Optional name of a numeric or POSIXct observation time column.}
 
-\item{density_measure}{Measure of the supplied sampling density: \code{"area"},
-\code{"step_angle"}, or \code{"unspecified"}. This annotation records the convention; it does not alter or verify weights.}
+\item{density_measure}{Measure in which the sampling densities in \code{weight}
+are expressed: \code{"area"} for density per unit planar area (\verb{dx dy}), or
+\code{"step_angle"} for joint density in step length and turn (\verb{dr dtheta}).
+The default \code{"unspecified"} leaves the convention undeclared. Declare it
+explicitly before ecological assessment. This argument records the
+convention; it does not convert or verify the supplied densities.}
 
 \item{expected_interval}{Optional positive interval between consecutive
 cases within a segment. Requires time. Units are seconds for POSIXct,
@@ -51,8 +57,33 @@ No incomplete stratum or nonfinite value is silently removed.
 If you rearrange rows after preparation, prepare the original data again
 before fitting. Prepared choice sets must remain contiguous and case-first.
 }
+\section{Supplying sampling densities}{
+
+The \code{weight} column contains the density of the distribution used to draw
+controls, evaluated at both observed and control steps. It is separate from
+the movement distribution estimated by the model.
+
+If controls are drawn using a joint length-turn density \code{q_step_angle},
+their density per unit area is \code{q_area = q_step_angle / r}, where \code{r} is
+step length. Supply \code{q_area} with \code{density_measure = "area"}, or
+\code{q_step_angle} with \code{density_measure = "step_angle"}. Use
+\code{\link[=convert_density_measure]{convert_density_measure()}} to convert existing weights and their metadata
+together. Changing the annotation alone leaves the weights unchanged.
+Canonical movement coefficients also need a consistent conversion; see
+\code{\link[=convert_movement_coefficients]{convert_movement_coefficients()}}.
+
+For exact fitting without controls, use \code{\link[=prepare_ssf_steps]{prepare_ssf_steps()}}. In that
+constructor, \code{density_measure} declares the reference measure of the exact
+likelihood; there are no sampling densities to supply.
+}
+
 \examples{
 d <- data.frame(ID = 1, stratum = rep(1:3, each = 2),
                 obs = rep(c(1, 0), 3), w = 1, step = 1:6)
 prepare_ssf_data(d)
+
+# Gamma lengths and independent uniform turns, expressed per unit area.
+d$w <- stats::dgamma(d$step, shape = 2, rate = 1) / (2 * pi * d$step)
+area <- prepare_ssf_data(d, density_measure = "area")
+polar <- convert_density_measure(area, "step_angle")
 }

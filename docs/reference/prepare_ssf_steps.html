@@ -81,26 +81,46 @@ logical; FALSE removes its directional effect when direction is undefined.</p></
 
 
 <dt id="arg-density-measure">density_measure<a class="anchor" aria-label="anchor" href="#arg-density-measure"></a></dt>
-<dd><p>Required: area or step_angle. This determines the
-reference measure of the exact likelihood, not an importance proposal.</p></dd>
+<dd><p>Required reference measure for the fitted density.
+Use <code>"area"</code> for density per unit planar area (<code>dx dy</code>), or <code>"step_angle"</code>
+for joint density in step length and turning angle (<code>dr dtheta</code>).</p></dd>
 
 
 <dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>
-<dd><p>Name of the independent segment column.</p></dd>
+<dd><p>Name of the column identifying independent, uninterrupted segments.</p></dd>
 
 
 <dt id="arg-time">time<a class="anchor" aria-label="anchor" href="#arg-time"></a></dt>
-<dd><p>Optional numeric or POSIXct time column.</p></dd>
+<dd><p>Optional name of a numeric or POSIXct observation time column.
+When supplied, times must increase within each segment.</p></dd>
 
 
 <dt id="arg-expected-interval">expected_interval<a class="anchor" aria-label="anchor" href="#arg-expected-interval"></a></dt>
-<dd><p>Optional positive interval between consecutive
-observations in a segment, in seconds for POSIXct times.</p></dd>
+<dd><p>Optional positive interval used to check the spacing
+of consecutive observations within each segment. Requires <code>time</code>. Use the
+units of the numeric time column, or seconds for POSIXct times. A different
+interval raises an error; this argument does not resample the track.</p></dd>
 
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>An ssf_steps data frame with canonical covariates and metadata.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="choosing-the-density-measure">Choosing the density measure<a class="anchor" aria-label="anchor" href="#choosing-the-density-measure"></a></h2>
+
+
+<p>With <code>density_measure = "area"</code>, the likelihood describes where a step ends
+in the plane. With <code>"step_angle"</code>, it describes the step's length and turn
+jointly. Since <code>dx dy = r dr dtheta</code>, the two densities differ by the step
+length <code>r</code>. They can describe the same spatial model when the kernel is
+converted consistently; changing this argument alone does not convert a model.</p>
+<p>This constructor uses observed steps without control points or proposal
+weights. The argument declares the measure for the exact likelihood and
+movement summaries. It does not choose a step-length distribution or change
+the observed lengths and angles. See <code><a href="prepare_ssf_data.html">prepare_ssf_data()</a></code> when controls and
+their sampling densities are supplied, and <code><a href="convert_movement_coefficients.html">convert_movement_coefficients()</a></code>
+for conversion of canonical movement coefficients between measures.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

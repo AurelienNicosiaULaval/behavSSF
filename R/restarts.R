@@ -46,6 +46,35 @@
 #'   `restarts` with one outcome per start, `attempts` with optimiser logs,
 #'   and `fits` with the representative `ssf_fit` objects. Solution numbers
 #'   are scoped to this search. Use [compare_ssf_solutions()] for step labels.
+#' @section Reading the output:
+#' For a result named `check`, `check$solutions` has one row per distinct
+#' admissible solution found in this search. Its columns are:
+#'
+#' * `solution`: rank by decreasing log likelihood. Solution 1 is the best
+#'   admissible fit found, not a state number or a guaranteed global optimum.
+#' * `representative_start`: index of the start whose fit represents this
+#'   solution. It identifies a row of `check$restarts`, not a random seed.
+#'   The representative has the highest likelihood within its group.
+#' * `log_likelihood`: log likelihood of the representative fit. Larger
+#'   values indicate a better fit when the model, data and controls are fixed.
+#' * `delta_log_likelihood`: the log likelihood of solution 1 minus this
+#'   row's log likelihood. It is zero for solution 1; a smaller gap is better.
+#'   This difference is not a p-value.
+#' * `n_restarts`: number of admissible starts assigned to the solution,
+#'   including its representative. It depends on the starts tried and is
+#'   not a probability that the solution is correct.
+#' * `n_changed_vs_best`: number of fitted steps whose Viterbi label differs
+#'   from solution 1 after aligning states by taxonomy label. It counts
+#'   observed steps, not raw GPS fixes, and is zero for solution 1.
+#'
+#' To inspect row `i`, use
+#' `check$restarts[check$solutions$representative_start[i], ]` for its start
+#' and `check$fits[[check$solutions$solution[i]]]` for its fitted model.
+#' `print(check)` gives a shorter display of this table. Failed and rejected
+#' starts appear in `check$restarts`, not as rows of `check$solutions`.
+#' If no fit passes the checks, the solution table has no rows; inspect
+#' `check$restarts$reason`. Solution numbers apply only within this search.
+#'
 #' @seealso [compare_ssf_solutions()], [plot_ssf_changes()]
 #' @examples
 #' gps <- readRDS(system.file("extdata", "deer-restart-steps.rds",

@@ -35,7 +35,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
+<li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/zebra-hwange.html">Behavioural states of a Hwange zebra</a></li>
@@ -78,15 +78,42 @@ altitude and with the flight proxies from the study.</p>
 <div class="section level2">
 <h2 id="gps-data">GPS data<a class="anchor" aria-label="anchor" href="#gps-data"></a>
 </h2>
-<p>Kuzco’s GPS fixes come from the flight dataset of <a href="https://doi.org/10.5281/zenodo.12607008" class="external-link">Keskin et al. (2024)</a>,
+<p>Kuzco’s records come from <code>Vultur_gryphus.csv</code> in the
+flight dataset of <a href="https://doi.org/10.5281/zenodo.12607008" class="external-link">Keskin et al. (2024)</a>,
 distributed under <a href="https://creativecommons.org/licenses/by/4.0/" class="external-link">CC BY 4.0</a>. The
-associated study distinguishes thermalling and gliding using path
-curvature and vertical speed. Our prepared subset contains 1,304 steps
-in 17 segments across seven dates. It uses measured fixes near a
-five-second clock, omits intervals whose endpoints have source ground
-speed below 3 m/s, splits gaps and retains segments with at least 12
-fitted steps. Coordinates are relative to a daily origin. <a href="https://doi.org/10.1016/j.isci.2025.112090" class="external-link">Keskin et
+file contains 31,569 archived rows for Kuzco across seven dates in 2018.
+The associated study distinguishes thermalling and gliding using path
+curvature and vertical speed. <a href="https://doi.org/10.1016/j.isci.2025.112090" class="external-link">Keskin et
 al. (2025)</a></p>
+<p>The extraction is implemented in
+<code>data-raw/prepare-condor.R</code> in the source repository. Within
+each date, we sort the records by time and set a nominal five-second
+clock starting at zero. For each clock point, we take the nearest
+archived record only if it is within 0.15 seconds and both
+<code>to_impute</code> and <code>to_discard</code> are
+<code>"False"</code>. This retains 2,040 measured fixes. We keep their
+recorded coordinates and do not interpolate new positions.</p>
+<p>An interval is valid when the fixes occupy consecutive clock points,
+its horizontal distance is finite and positive, and the source ground
+speed at both endpoints is at least 3 m/s. A step also needs a valid
+preceding interval to define its turn. Gaps and invalid intervals break
+segments; segments with fewer than 12 such steps are removed. The
+prepared file contains 1,304 steps in 17 segments across the same seven
+dates.</p>
+<p>The projected coordinates are retained as supplied, in metres.
+Horizontal lengths are calculated from them and converted to kilometres;
+turning angles are in radians. <code>seconds</code> is the nominal
+endpoint time within each date. <code>altitude_m</code> is the recorded
+endpoint elevation, and <code>vertical_m_s</code> is its change divided
+by the actual elapsed time. At each step midpoint, the nearest archived
+curvature and vertical-speed record gives a descriptive proxy: absolute
+curvature above 0.01 with ascent gives Thermalling proxy, and below 0.01
+with descent gives Gliding proxy. Other cases are unlabelled. These
+proxies share movement information with the model and are not
+independent behavioural observations.</p>
+<p>The CSV loaded below already contains these prepared steps.
+<code><a href="../reference/prepare_ssf_steps.html">prepare_ssf_steps()</a></code> checks their structure and five-second
+spacing before fitting.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://aureliennicosiaulaval.github.io/behavSSF/">behavSSF</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
@@ -368,9 +395,14 @@ behavioural measurements.</p>
 bird, we have altitude measurements along the observed path, but no
 altitude for hypothetical control endpoints. We therefore use altitude
 at the start of a step, obtained from the preceding recorded endpoint
-within a segment. The first step of each segment is omitted, leaving
-1,287 steps. Altitude is centred at its median and expressed per 100
-metres.</p>
+within a segment. The first step of each of the 17 segments is omitted
+because the prepared file does not contain its preceding endpoint
+altitude. This leaves 1,287 steps in the same 17 segments, without
+borrowing values across gaps. Altitude is centred at the median origin
+altitude, 266 m, and expressed per 100 metres. This additional
+preparation is in the supplied <code>extdata/condor-context.R</code>
+script; the full fitting run is in
+<code>data-raw/fit-condor-context.R</code> in the source repository.</p>
 <p>A direct altitude term would be identical for all alternatives at
 that step and cancel from the choice probability. Its interaction with
 <code>cos_angle</code> allows turning persistence to depend on the

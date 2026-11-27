@@ -169,6 +169,35 @@ odds relative to self-transition. Restart counts depend on the starting
 values tried.</p>
     </div>
     <div class="section level2">
+    <h2 id="reading-the-output">Reading the output<a class="anchor" aria-label="anchor" href="#reading-the-output"></a></h2>
+
+
+<p>For a result named <code>check</code>, <code>check$solutions</code> has one row per distinct
+admissible solution found in this search. Its columns are:</p><ul><li><p><code>solution</code>: rank by decreasing log likelihood. Solution 1 is the best
+admissible fit found, not a state number or a guaranteed global optimum.</p></li>
+<li><p><code>representative_start</code>: index of the start whose fit represents this
+solution. It identifies a row of <code>check$restarts</code>, not a random seed.
+The representative has the highest likelihood within its group.</p></li>
+<li><p><code>log_likelihood</code>: log likelihood of the representative fit. Larger
+values indicate a better fit when the model, data and controls are fixed.</p></li>
+<li><p><code>delta_log_likelihood</code>: the log likelihood of solution 1 minus this
+row's log likelihood. It is zero for solution 1; a smaller gap is better.
+This difference is not a p-value.</p></li>
+<li><p><code>n_restarts</code>: number of admissible starts assigned to the solution,
+including its representative. It depends on the starts tried and is
+not a probability that the solution is correct.</p></li>
+<li><p><code>n_changed_vs_best</code>: number of fitted steps whose Viterbi label differs
+from solution 1 after aligning states by taxonomy label. It counts
+observed steps, not raw GPS fixes, and is zero for solution 1.</p></li>
+</ul><p>To inspect row <code>i</code>, use
+<code>check$restarts[check$solutions$representative_start[i], ]</code> for its start
+and <code>check$fits[[check$solutions$solution[i]]]</code> for its fitted model.
+<code>print(check)</code> gives a shorter display of this table. Failed and rejected
+starts appear in <code>check$restarts</code>, not as rows of <code>check$solutions</code>.
+If no fit passes the checks, the solution table has no rows; inspect
+<code>check$restarts$reason</code>. Solution numbers apply only within this search.</p>
+    </div>
+    <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="compare_ssf_solutions.html">compare_ssf_solutions()</a></code>, <code><a href="plot_ssf_changes.html">plot_ssf_changes()</a></code></p></div>
     </div>

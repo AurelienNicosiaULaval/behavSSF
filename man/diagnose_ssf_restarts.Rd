@@ -90,6 +90,38 @@ largest absolute difference on the fitting scale, including log transition
 odds relative to self-transition. Restart counts depend on the starting
 values tried.
 }
+\section{Reading the output}{
+
+For a result named \code{check}, \code{check$solutions} has one row per distinct
+admissible solution found in this search. Its columns are:
+\itemize{
+\item \code{solution}: rank by decreasing log likelihood. Solution 1 is the best
+admissible fit found, not a state number or a guaranteed global optimum.
+\item \code{representative_start}: index of the start whose fit represents this
+solution. It identifies a row of \code{check$restarts}, not a random seed.
+The representative has the highest likelihood within its group.
+\item \code{log_likelihood}: log likelihood of the representative fit. Larger
+values indicate a better fit when the model, data and controls are fixed.
+\item \code{delta_log_likelihood}: the log likelihood of solution 1 minus this
+row's log likelihood. It is zero for solution 1; a smaller gap is better.
+This difference is not a p-value.
+\item \code{n_restarts}: number of admissible starts assigned to the solution,
+including its representative. It depends on the starts tried and is
+not a probability that the solution is correct.
+\item \code{n_changed_vs_best}: number of fitted steps whose Viterbi label differs
+from solution 1 after aligning states by taxonomy label. It counts
+observed steps, not raw GPS fixes, and is zero for solution 1.
+}
+
+To inspect row \code{i}, use
+\code{check$restarts[check$solutions$representative_start[i], ]} for its start
+and \code{check$fits[[check$solutions$solution[i]]]} for its fitted model.
+\code{print(check)} gives a shorter display of this table. Failed and rejected
+starts appear in \code{check$restarts}, not as rows of \code{check$solutions}.
+If no fit passes the checks, the solution table has no rows; inspect
+\code{check$restarts$reason}. Solution numbers apply only within this search.
+}
+
 \examples{
 gps <- readRDS(system.file("extdata", "deer-restart-steps.rds",
   package = "behavSSF"))

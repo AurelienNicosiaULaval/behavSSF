@@ -18,15 +18,19 @@ Optional relative_target_bearing, or target_bearing and previous_bearing,
 describes the prospective target direction. Optional target_active is
 logical; FALSE removes its directional effect when direction is undefined.}
 
-\item{density_measure}{Required: area or step_angle. This determines the
-reference measure of the exact likelihood, not an importance proposal.}
+\item{density_measure}{Required reference measure for the fitted density.
+Use \code{"area"} for density per unit planar area (\verb{dx dy}), or \code{"step_angle"}
+for joint density in step length and turning angle (\verb{dr dtheta}).}
 
-\item{id}{Name of the independent segment column.}
+\item{id}{Name of the column identifying independent, uninterrupted segments.}
 
-\item{time}{Optional numeric or POSIXct time column.}
+\item{time}{Optional name of a numeric or POSIXct observation time column.
+When supplied, times must increase within each segment.}
 
-\item{expected_interval}{Optional positive interval between consecutive
-observations in a segment, in seconds for POSIXct times.}
+\item{expected_interval}{Optional positive interval used to check the spacing
+of consecutive observations within each segment. Requires \code{time}. Use the
+units of the numeric time column, or seconds for POSIXct times. A different
+interval raises an error; this argument does not resample the track.}
 }
 \value{
 An ssf_steps data frame with canonical covariates and metadata.
@@ -38,4 +42,19 @@ Directional target effects require the target bearing relative to the
 previous heading, chosen at the step origin before observing the endpoint.
 The constructor can derive this from target_bearing and previous_bearing.
 It cannot establish from numbers alone how a supplied target was chosen.
+}
+\section{Choosing the density measure}{
+
+With \code{density_measure = "area"}, the likelihood describes where a step ends
+in the plane. With \code{"step_angle"}, it describes the step's length and turn
+jointly. Since \verb{dx dy = r dr dtheta}, the two densities differ by the step
+length \code{r}. They can describe the same spatial model when the kernel is
+converted consistently; changing this argument alone does not convert a model.
+
+This constructor uses observed steps without control points or proposal
+weights. The argument declares the measure for the exact likelihood and
+movement summaries. It does not choose a step-length distribution or change
+the observed lengths and angles. See \code{\link[=prepare_ssf_data]{prepare_ssf_data()}} when controls and
+their sampling densities are supplied, and \code{\link[=convert_movement_coefficients]{convert_movement_coefficients()}}
+for conversion of canonical movement coefficients between measures.
 }

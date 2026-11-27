@@ -12,9 +12,21 @@ in the Klappstein et al. replication archive, which is licensed CC BY 4.0.
 The prepared data are distributed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The preparation script is `data-raw/prepare-zebra.R` in the source repository.
-It retains 6,377 observed 30-minute steps and splits the series into 28
-uninterrupted segments. It selects the nearest grassland cell from each step
-origin using the archived vegetation raster.
+Its input is an already prepared case/control table containing 6,893
+observed steps and 137,860 control rows, not raw GPS fixes. Stretches break
+when the archived counter changes by anything other than zero or one.
+The script retains stretches with at least 420 case/control rows, then
+selects observed steps. Segment boundaries follow changes in archived
+stretch, endpoint time gaps other than 1,800 seconds, or a mismatch greater
+than 1e-8 km in either coordinate between an origin and the preceding endpoint.
+This leaves 6,377 steps in 28 segments. The matched analysis removes two
+singleton segments, leaving 6,375 steps in 26 segments.
+
+Lengths and turns are retained from the archive. Using the vegetation raster,
+the script selects the nearest grassland cell centre (code 1) from each step
+origin. Its bearing is fixed before evaluating alternatives. Archived
+controls are not included in this RDS: exact fits use observed steps only,
+and the matched experiment generates new common controls.
 
 `ID` identifies a segment. `time` is the end time in seconds since the first
 step ended. `step` is in kilometres. `angle`, `previous_bearing` and

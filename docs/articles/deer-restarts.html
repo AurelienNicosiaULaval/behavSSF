@@ -35,7 +35,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
+<li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/zebra-hwange.html">Behavioural states of a Hwange zebra</a></li>
@@ -77,15 +77,38 @@ to see where this happens. We give the states the names Short steps and
 Long steps in order of fitted mean length. The names describe movement
 over a six-hour interval.</p>
 <div class="section level2">
+<h2 id="prepare-the-data">Prepare the data<a class="anchor" aria-label="anchor" href="#prepare-the-data"></a>
+</h2>
+<p>The source is the <a href="https://search.r-project.org/CRAN/refmans/amt/html/deer.html" class="external-link"><code>deer</code>
+dataset in <code>amt</code></a> 0.3.1.0: 826 GPS fixes in 35 source
+bursts. The file included with <code>behavSSF</code> already contains
+steps. Its preparation is implemented in
+<code>data-raw/prepare-deer.R</code> in the source repository.</p>
+<p>We retain a step when its interval and the preceding interval are
+each within ten minutes of six hours and all three fixes belong to the
+same source burst. The preceding interval provides the incoming heading
+for the turning angle. Each break in regularity starts a new segment, so
+the segment IDs differ from the original burst IDs. This leaves 759
+steps in 29 segments.</p>
+<p>Lengths and map coordinates are converted from metres to kilometres.
+The same origin is subtracted from all start and end coordinates; it is
+the coordinate-wise floor of the mean retained endpoint in kilometres.
+Angles are in radians, and <code>time_utc</code> retains the original
+endpoint times. Before shifting the coordinates, we project the original
+endpoints from EPSG:3035 to the forest raster’s coordinate system and
+read the 25 m <code>sh_forest</code> cell. The resulting
+<code>end_in_forest</code> column records observed endpoint use, without
+comparing it with available habitat. Source fix and burst IDs are
+retained in the file.</p>
+<p>This vignette uses all 759 steps. The matched comparison with
+<code>hmmSSF</code> in the article removes the three segments containing
+a single step, leaving 756 steps in 26 segments. Reading the RDS below
+loads the prepared steps; <code><a href="../reference/prepare_ssf_steps.html">prepare_ssf_steps()</a></code> checks and
+structures them for fitting.</p>
+</div>
+<div class="section level2">
 <h2 id="fit-the-model-from-several-starting-values">Fit the model from several starting values<a class="anchor" aria-label="anchor" href="#fit-the-model-from-several-starting-values"></a>
 </h2>
-<p>The track comes from the <a href="https://search.r-project.org/CRAN/refmans/amt/html/deer.html" class="external-link"><code>deer</code>
-dataset in <code>amt</code></a>. We kept a step when its interval and
-the preceding interval were both within ten minutes of six hours and in
-the same source burst. The preceding interval supplies the incoming
-heading for the turn angle. This leaves 759 steps in 29 uninterrupted
-segments. The prepared data are included with the package, with
-coordinates and lengths in kilometres.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://aureliennicosiaulaval.github.io/behavSSF/">behavSSF</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span></code></pre></div>
@@ -106,12 +129,26 @@ coordinates and lengths in kilometres.</p>
 <span>        <span class="fl">2</span> <span class="op">*</span> <span class="va">s</span><span class="op">$</span><span class="va">metrics</span><span class="op">[</span><span class="st">"Short steps"</span>, <span class="st">"mean_step"</span><span class="op">]</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span><span class="op">)</span></span></code></pre></div>
+<p><code>density_measure = "area"</code> expresses the fitted density
+per unit area in the plane. The alternative, <code>"step_angle"</code>,
+expresses it jointly in step length and turning angle. The corresponding
+density per unit area is the length-turn density divided by step length;
+switching the argument alone does not convert a model. This choice does
+not select a step-length distribution. There are no control points or
+sampling densities in this exact fit. <code>time = "time_utc"</code>
+identifies the observation time column and checks that times increase
+within each segment.</p>
 <p>We require the long-step mean to be more than twice the short-step
 mean. This is a rule for this example. The model uses step lengths and
 turns with exact normalisation. For a first look at another track, a
 call like this runs 30 random starts.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/diagnose_ssf_restarts.html">diagnose_ssf_restarts</a></span><span class="op">(</span><span class="va">steps</span>, <span class="va">short_long</span>, n_starts <span class="op">=</span> <span class="fl">30</span>, seed <span class="op">=</span> <span class="fl">60200</span><span class="op">)</span></span></code></pre></div>
+<p>Here <code>n_starts</code> is the number of independently fitted
+random initialisations, and <code>seed</code> makes the search
+reproducible. Exact normalisation is the default for these observed
+steps. The diagnostic retains the distinct admissible solutions it
+finds; additional starts may find another solution.</p>
 <p>For the deer we use the 176 starts listed at the end of the page.
 Each start gets its own fit, and all fits use the same model and
 data.</p>
@@ -123,11 +160,87 @@ data.</p>
 <span><span class="co">##  Solution Starts Log likelihood Changes vs 1</span></span>
 <span><span class="co">##         1     67       59.65201            0</span></span>
 <span><span class="co">##         2     95       52.38869          325</span></span></code></pre>
-<p>The solution numbers follow the log likelihood, with the highest
-value first. Two fits count as the same solution if their likelihoods
-and parameters are close and they give the same decoded labels after
-aligning the states. <code>check$restarts</code> gives the outcome of
-every start, including the reason for each rejection.</p>
+</div>
+<div class="section level2">
+<h2 id="read-the-output">Read the output<a class="anchor" aria-label="anchor" href="#read-the-output"></a>
+</h2>
+<p><code>print(check)</code> shows a short version of the solution
+table. The full table keeps the start index and the likelihood gap as
+well:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check</span><span class="op">$</span><span class="va">solutions</span></span></code></pre></div>
+<pre><code><span><span class="co">##   solution representative_start log_likelihood</span></span>
+<span><span class="co">## 1        1                   66       59.65201</span></span>
+<span><span class="co">## 2        2                  141       52.38869</span></span>
+<span><span class="co">##   delta_log_likelihood n_restarts n_changed_vs_best</span></span>
+<span><span class="co">## 1             0.000000         67                 0</span></span>
+<span><span class="co">## 2             7.263316         95               325</span></span></code></pre>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Column</th>
+<th>How to read it</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>solution</code></td>
+<td>Rank by decreasing log likelihood among the admissible solutions
+found. Solution 1 is the best fit found in this search. It is not a
+state number.</td>
+</tr>
+<tr class="even">
+<td><code>representative_start</code></td>
+<td>Row of <code>check$restarts</code> containing the start whose fit
+represents this solution. It has the highest likelihood within its
+group. This index is not a random seed.</td>
+</tr>
+<tr class="odd">
+<td><code>log_likelihood</code></td>
+<td>Log likelihood of that representative fit. Larger values are better
+for the same model, data and controls.</td>
+</tr>
+<tr class="even">
+<td><code>delta_log_likelihood</code></td>
+<td>Log likelihood of solution 1 minus this row’s value. Zero is the
+reference; a smaller gap is better. This is not a p-value.</td>
+</tr>
+<tr class="odd">
+<td><code>n_restarts</code></td>
+<td>Number of admissible starts grouped into this solution, including
+the representative.</td>
+</tr>
+<tr class="even">
+<td><code>n_changed_vs_best</code></td>
+<td>Number of fitted steps with a different Viterbi label from solution
+1, after aligning states by taxonomy label.</td>
+</tr>
+</tbody>
+</table>
+<p>Read the second row as follows. Start 141 represents solution 2, with
+log likelihood 52.38869, which is 7.26332 below solution 1. This
+solution was found by 95 admissible starts and changes the labels of 325
+of the 759 fitted steps relative to solution 1. To inspect its
+representative start and fit:</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">check</span><span class="op">$</span><span class="va">restarts</span><span class="op">[</span><span class="va">check</span><span class="op">$</span><span class="va">solutions</span><span class="op">$</span><span class="va">representative_start</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>, <span class="op">]</span></span></code></pre></div>
+<pre><code><span><span class="co">##     start  group solution     status log_likelihood reason</span></span>
+<span><span class="co">## 141   141 Near B        2 admissible       52.38869</span></span></code></pre>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">second_fit</span> <span class="op">&lt;-</span> <span class="va">check</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="va">check</span><span class="op">$</span><span class="va">solutions</span><span class="op">$</span><span class="va">solution</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span><span class="op">]</span></span></code></pre></div>
+<p>Two fits are grouped only if their likelihoods and parameters are
+close and their decoded labels agree after alignment.
+<code>n_restarts</code> depends on the starting values tried; it is not
+a probability that a solution is correct. The best fit found is not a
+guarantee of the global maximum. These values describe this 759-step
+exact fit. The article’s matched comparison uses 756 steps and shared
+controls, so its likelihoods and counts differ.</p>
+<p><code>check$restarts</code> gives the outcome of every start,
+including failed fits and rejected fits with their reasons. If no fit is
+admissible, <code>check$solutions</code> has no rows. Solution numbers
+belong to this search and may change in another run.</p>
 <table class="table">
 <thead><tr class="header">
 <th align="left"></th>
@@ -205,14 +318,14 @@ columns, both labels and a flag for a change.
 <code>pair$transitions</code> counts the steps for every pair of labels.
 Read the rows as the labels under solution 1 and the columns as the
 labels under solution 2.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pair</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_ssf_solutions.html">compare_ssf_solutions</a></span><span class="op">(</span><span class="va">check</span>, from <span class="op">=</span> <span class="fl">1</span>, to <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">pair</span><span class="op">$</span><span class="va">transitions</span></span></code></pre></div>
 <pre><code><span><span class="co">##              to</span></span>
 <span><span class="co">## from          Short steps Long steps</span></span>
 <span><span class="co">##   Short steps         176        325</span></span>
 <span><span class="co">##   Long steps            0        258</span></span></code></pre>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">changed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">pair</span><span class="op">$</span><span class="va">steps</span>, <span class="va">.changed</span>,</span>
 <span>  select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">ID</span>, <span class="va">start_fix</span>, <span class="va">end_fix</span>, <span class="va">time_utc</span>, <span class="va">step</span>, <span class="va">.state_from</span>, <span class="va">.state_to</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">changed</span>, <span class="fl">4</span><span class="op">)</span></span></code></pre></div>
@@ -231,7 +344,7 @@ shown here. The switches go from Short steps in the first fit to Long
 steps in the second. The first fit gives a larger mean to its long-step
 state and assigns fewer steps to it. The label of any one step also
 depends on its turn and the sequence of nearby observations.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">pair</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Relative east (km)"</span>, y <span class="op">=</span> <span class="st">"Relative north (km)"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="deer-restarts_files/figure-html/full-map-1.png" class="r-plt" alt="Complete deer trajectory with orange endpoints on steps that change label between the two fits." width="100%"></p>
@@ -240,7 +353,7 @@ scale, several short movements overlap. Use <code>segment</code> to zoom
 in on a continuous part of the track. Below, each column in the strip
 represents one step. The dot in the second row marks a change from the
 first row.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">longest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">pair</span><span class="op">$</span><span class="va">steps</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">track</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">pair</span><span class="op">$</span><span class="va">steps</span>, <span class="va">ID</span> <span class="op">==</span> <span class="va">longest</span><span class="op">)</span></span>
 <span><span class="va">strip</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span></span>
@@ -302,7 +415,7 @@ map supplied with <code>amt</code></a>. The prepared data store this
 value in <code>end_in_forest</code>. The movement fits use lengths and
 turns, and we bring in the forest map after fitting to describe where
 the steps end.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">end_forest</span> <span class="op">&lt;-</span> <span class="va">pair</span><span class="op">$</span><span class="va">steps</span><span class="op">$</span><span class="va">end_in_forest</span></span>
 <span><span class="va">forest_counts</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">state</span>, <span class="va">solution</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">state</span>, <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">end_forest</span>, levels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="cn">FALSE</span>, <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -332,7 +445,7 @@ transition values, and 40 near each of two earlier fits. A and B here
 refer to the centres of those last two sets of starting values. The
 likelihood determines the final solution numbers. This code creates the
 list passed to <code>starts</code> above.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">anchors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fl">9871L</span>, B <span class="op">=</span> <span class="fl">1729L</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">seed</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/fit_ssf.html">fit_ssf</a></span><span class="op">(</span><span class="va">steps</span>, n_starts <span class="op">=</span> <span class="fl">8</span>, short_iter <span class="op">=</span> <span class="fl">100</span>, long_iter <span class="op">=</span> <span class="fl">900</span>,</span>
 <span>    seed <span class="op">=</span> <span class="va">seed</span>, normalization <span class="op">=</span> <span class="st">"exact"</span><span class="op">)</span></span>
@@ -384,7 +497,7 @@ e.V., distributed with <a href="https://cran.r-project.org/package=amt" class="e
 Rejected starts stay in the log. By default, their full fitted models
 are not retained. If you want to try a different interpretation
 afterwards, ask to keep them:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/diagnose_ssf_restarts.html">diagnose_ssf_restarts</a></span><span class="op">(</span><span class="va">steps</span>, <span class="va">short_long</span>, n_starts <span class="op">=</span> <span class="fl">30L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">60200L</span>, keep_rejected <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">rejected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">restarts</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"rejected"</span><span class="op">)</span></span>
