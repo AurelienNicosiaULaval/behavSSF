@@ -16,7 +16,9 @@ ssf_taxonomy(
 \item{name}{Unique identifier for the candidate. The four built-in names
 are reserved.}
 
-\item{labels}{One to six unique state labels, in increasing signature order.}
+\item{labels}{Character vector of one to six user-chosen labels, with one
+distinct, nonempty name per state. List the labels in increasing order
+of the state signature defined by \code{order_by}.}
 
 \item{formula}{One-sided SSF formula. The default uses the canonical gamma
 terms, or only \code{cos_angle} if the fit specifies a length family. Supply

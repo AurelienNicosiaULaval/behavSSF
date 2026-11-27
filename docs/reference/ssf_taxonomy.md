@@ -26,7 +26,9 @@ ssf_taxonomy(
 
 - labels:
 
-  One to six unique state labels, in increasing signature order.
+  Character vector of one to six user-chosen labels, with one distinct,
+  nonempty name per state. List the labels in increasing order of the
+  state signature defined by `order_by`.
 
 - formula:
 

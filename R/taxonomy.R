@@ -6,7 +6,9 @@
 #'
 #' @param name Unique identifier for the candidate. The four built-in names
 #'   are reserved.
-#' @param labels One to six unique state labels, in increasing signature order.
+#' @param labels Character vector of one to six user-chosen labels, with one
+#'   distinct, nonempty name per state. List the labels in increasing order
+#'   of the state signature defined by `order_by`.
 #' @param formula One-sided SSF formula. The default uses the canonical gamma
 #'   terms, or only `cos_angle` if the fit specifies a length family. Supply
 #'   angular and selection terms for a custom step-family formula.
