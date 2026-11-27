@@ -1,5 +1,9 @@
 # behavSSF 0.1.0.9014
 
+* The zebra state-count example now proposes 100 controls per step. Its
+  saved fits, validation scores and ecological figures have been recalculated
+  on the common retained pool. The control budget remains configurable.
+
 * The ecological overview combines the trajectory, movement densities and
   additional covariate intervals on one page with a single state legend.
   Shorter titles and a compact state table leave more room for the plots.

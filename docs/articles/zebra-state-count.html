@@ -35,7 +35,7 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
+<li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/zebra-hwange.html">Behavioural states of a Hwange zebra</a></li>
@@ -87,29 +87,118 @@ interpretation.</p>
 <p>The figures below use a saved run shipped with the package. The code
 to refit it is shown explicitly. Rendering this vignette reads the saved
 fits rather than repeating the full optimisation.</p>
-<p>The full comparison takes about 27 minutes with six workers on the
-reference macOS machine. Other machines and optimisation outcomes can
-take longer.</p>
+<p>The comparison fits 32 candidate and split combinations, each with
+the restart budget shown below. Runtime depends on the machine and
+optimisation outcomes.</p>
 <div class="section level2">
 <h2 id="prepare-the-same-observations-and-alternatives">Prepare the same observations and alternatives<a class="anchor" aria-label="anchor" href="#prepare-the-same-observations-and-alternatives"></a>
 </h2>
 <p>The helper reconstructs the choice sets from the archived vegetation
-grid. It retains 6,375 half-hour steps in 26 segments and draws 128
+grid. It retains 6,375 half-hour steps in 26 segments and proposes 100
 controls per step from a mixture of gamma and log-normal lengths with
-uniform turns. It discards 565 proposed controls outside the vegetation
-map. Every candidate receives the same remaining alternatives. The
-weights retain the raw mixture density. Conditioning on staying inside
-the map would multiply all weights within a step by the same factor.
-That factor cancels from the conditional choice probabilities used here.
-We do not use these proportional weights to report an absolute physical
-normaliser. The nearest grassland target is fixed at the beginning of
-each step.</p>
+uniform turns. Of these 637,500 proposed controls, 416 fall outside the
+vegetation map and are discarded. Every candidate receives the same
+637,084 retained controls. The retained count can therefore differ
+between steps. The weights retain the raw mixture density. Conditioning
+on staying inside the map would multiply all weights within a step by
+the same factor. That factor cancels from the conditional choice
+probabilities used here. We do not use these proportional weights to
+report an absolute physical normaliser. The nearest grassland target is
+fixed at the beginning of each step.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://aureliennicosiaulaval.github.io/behavSSF/">behavSSF</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"zebra-state-comparison.R"</span>,</span>
 <span>  package <span class="op">=</span> <span class="st">"behavSSF"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">choices</span> <span class="op">&lt;-</span> <span class="fu">zebra_state_data</span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">660301L</span>, n_controls <span class="op">=</span> <span class="fl">128L</span><span class="op">)</span></span>
+<span><span class="va">choices</span> <span class="op">&lt;-</span> <span class="fu">zebra_state_data</span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">660301L</span>, n_controls <span class="op">=</span> <span class="fl">100L</span><span class="op">)</span></span>
 <span><span class="va">blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssf_blocks.html">ssf_blocks</a></span><span class="op">(</span><span class="va">choices</span>, n_blocks <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span></span></code></pre></div>
+<div class="section level3">
+<h3 id="set-the-control-budget">Set the control budget<a class="anchor" aria-label="anchor" href="#set-the-control-budget"></a>
+</h3>
+<p><code>n_controls = 100L</code> reproduces the pool used for the saved
+results. It is the default of this example helper, not a package
+requirement or a precision threshold. Other positive integer counts,
+such as 50 or 200, are accepted. The workflow does not choose this
+budget automatically. Before map rejection, there are
+<code>N * (J + 1)</code> rows for <code>N</code> observed steps and
+<code>J</code> proposed controls per step. Increasing the budget adds
+rows to store and evaluate at every fit.</p>
+<p>The following table checks how many controls remain with three
+budgets. It only reconstructs choice sets; it does not refit models or
+establish that their labels and predictive comparisons are stable.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">control_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50L</span>, <span class="fl">100L</span>, <span class="fl">200L</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">J</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">choices_J</span> <span class="op">&lt;-</span> <span class="fu">zebra_state_data</span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">660301L</span>, n_controls <span class="op">=</span> <span class="va">J</span><span class="op">)</span></span>
+<span>  <span class="va">retained</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">choices_J</span><span class="op">$</span><span class="va">stratum</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1L</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>    `Proposed per step` <span class="op">=</span> <span class="va">J</span>,</span>
+<span>    `Proposed total` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">retained</span><span class="op">)</span> <span class="op">*</span> <span class="va">J</span>,</span>
+<span>    `Outside map` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">retained</span><span class="op">)</span> <span class="op">*</span> <span class="va">J</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">retained</span><span class="op">)</span>,</span>
+<span>    `Retained total` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">retained</span><span class="op">)</span>,</span>
+<span>    `Retained per step` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">retained</span><span class="op">)</span>, collapse <span class="op">=</span> <span class="st">" to "</span><span class="op">)</span>,</span>
+<span>    check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  <span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">control_counts</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  caption <span class="op">=</span> <span class="st">"Choice-set sizes with seed 660301; no models are refitted here."</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>Choice-set sizes with seed 660301; no models are refitted
+here.</caption>
+<colgroup>
+<col width="23%">
+<col width="19%">
+<col width="15%">
+<col width="19%">
+<col width="23%">
+</colgroup>
+<thead><tr class="header">
+<th align="right">Proposed per step</th>
+<th align="right">Proposed total</th>
+<th align="right">Outside map</th>
+<th align="right">Retained total</th>
+<th align="left">Retained per step</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">50</td>
+<td align="right">318750</td>
+<td align="right">210</td>
+<td align="right">318540</td>
+<td align="left">48 to 50</td>
+</tr>
+<tr class="even">
+<td align="right">100</td>
+<td align="right">637500</td>
+<td align="right">416</td>
+<td align="right">637084</td>
+<td align="left">98 to 100</td>
+</tr>
+<tr class="odd">
+<td align="right">200</td>
+<td align="right">1275000</td>
+<td align="right">862</td>
+<td align="right">1274138</td>
+<td align="left">196 to 200</td>
+</tr>
+</tbody>
+</table>
+<p>To use 200 controls in a new comparison, replace the preparation call
+above with the following, then run <code><a href="../reference/compare_ssf_states.html">compare_ssf_states()</a></code>
+below on these choices:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">choices</span> <span class="op">&lt;-</span> <span class="fu">zebra_state_data</span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">660301L</span>, n_controls <span class="op">=</span> <span class="fl">200L</span><span class="op">)</span></span>
+<span><span class="va">blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssf_blocks.html">ssf_blocks</a></span><span class="op">(</span><span class="va">choices</span>, n_blocks <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span></span></code></pre></div>
+<p>Changing the budget generates a new pool. Even with the same seed,
+the pools are not nested. A sensitivity analysis would use several
+budgets and seeds, refit every candidate on the same pool within each
+run, and keep the observations and validation blocks fixed. Compare
+candidate score differences and rankings within each pool: raw
+conditional choice scores refer to different sets of alternatives when
+the budget changes.</p>
+<p>The saved figures below use 100 proposed controls and seed 660301.
+They describe that budget and draw; their stability to other budgets has
+not been established. The movement-only sensitivity experiment in the
+article uses a different proposal and does not validate this budget for
+the vegetation models.</p>
 <p><code><a href="../reference/ssf_blocks.html">ssf_blocks()</a></code> places chronological cuts near thirds of
 the track, while keeping each uninterrupted segment whole. Each block is
 reserved once. The other two blocks supply the training data, including
@@ -143,6 +232,7 @@ track, not transfer to a new animal. Whole segments are treated as
 independent runs. This split trains on both earlier and later segments;
 it is not a forecast made using past observations alone.</p>
 </div>
+</div>
 <div class="section level2">
 <h2 id="write-down-what-the-labels-mean">Write down what the labels mean<a class="anchor" aria-label="anchor" href="#write-down-what-the-labels-mean"></a>
 </h2>
@@ -152,7 +242,7 @@ follow increasing intrinsic mean step length. For two or more states, we
 require the largest mean to exceed twice the smallest. That factor is
 our definition of a useful length contrast, not a behavioural threshold
 learned by the package.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">selection</span> <span class="op">&lt;-</span> <span class="op">~</span> <span class="va">cos_angle</span> <span class="op">+</span> <span class="va">cos_diff_theta_to_target</span> <span class="op">+</span> <span class="va">habitat</span></span>
 <span></span>
 <span><span class="va">length_taxonomy</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">labels</span><span class="op">)</span> <span class="op">{</span></span>
@@ -190,7 +280,7 @@ separately. It therefore does not include <code>step</code> or
 <div class="section level2">
 <h2 id="fit-all-candidates-and-reserve-each-block-in-turn">Fit all candidates and reserve each block in turn<a class="anchor" aria-label="anchor" href="#fit-all-candidates-and-reserve-each-block-in-turn"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_ssf_states.html">compare_ssf_states</a></span><span class="op">(</span></span>
 <span>  <span class="va">choices</span>, <span class="va">taxonomies</span>, blocks <span class="op">=</span> <span class="va">blocks</span>,</span>
 <span>  step_families <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gamma"</span>, <span class="st">"weibull"</span><span class="op">)</span>,</span>
@@ -243,7 +333,7 @@ coverage.</caption>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
 <td align="left">3/3</td>
-<td align="right">-0.199</td>
+<td align="right">-0.201</td>
 </tr>
 <tr class="even">
 <td align="left">gamma</td>
@@ -259,7 +349,7 @@ coverage.</caption>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
 <td align="left">3/3</td>
-<td align="right">0.042</td>
+<td align="right">0.043</td>
 </tr>
 <tr class="even">
 <td align="left">gamma</td>
@@ -267,7 +357,7 @@ coverage.</caption>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
 <td align="left">3/3</td>
-<td align="right">0.060</td>
+<td align="right">0.057</td>
 </tr>
 <tr class="odd">
 <td align="left">weibull</td>
@@ -275,7 +365,7 @@ coverage.</caption>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
 <td align="left">3/3</td>
-<td align="right">-0.173</td>
+<td align="right">-0.174</td>
 </tr>
 <tr class="even">
 <td align="left">weibull</td>
@@ -297,7 +387,7 @@ coverage.</caption>
 <td align="left">weibull</td>
 <td align="right">4</td>
 <td align="left">TRUE</td>
-<td align="left">FALSE</td>
+<td align="left">TRUE</td>
 <td align="left">2/3</td>
 <td align="right">NA</td>
 </tr>
@@ -309,29 +399,30 @@ proportion of correct behavioural labels. Larger scores predict the
 reserved endpoints better. The pooled score weights every step equally
 and requires all three blocks. <code>comparison$starts</code> retains
 every attempt and its failure reason.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">comparison</span>, reference <span class="op">=</span> <span class="st">"gamma::length_2"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>length_1 <span class="op">=</span> <span class="st">"#82949d"</span>, length_2 <span class="op">=</span> <span class="st">"#193541"</span>,</span>
+<span>  <span class="fu">scale_colour_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>length_1 <span class="op">=</span> <span class="st">"#82949d"</span>, length_2 <span class="op">=</span> <span class="st">"#193541"</span>,</span>
 <span>    length_3 <span class="op">=</span> <span class="st">"#147b80"</span>, length_4 <span class="op">=</span> <span class="st">"#be6d3d"</span><span class="op">)</span>,</span>
 <span>    labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>length_1 <span class="op">=</span> <span class="st">"One state"</span>, length_2 <span class="op">=</span> <span class="st">"Two states"</span>,</span>
 <span>      length_3 <span class="op">=</span> <span class="st">"Three states"</span>, length_4 <span class="op">=</span> <span class="st">"Four states"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"More states can improve endpoint prediction"</span>,</span>
+<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"More states can improve endpoint prediction"</span>,</span>
 <span>    subtitle <span class="op">=</span> <span class="st">"Both panels use the two-state gamma fit as their reference"</span>,</span>
-<span>    colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
+<span>    colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span> <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="zebra-state-count_files/figure-html/scores-1.png" class="r-plt" alt="Held-out score gains for one to four states, with separate gamma and Weibull panels and one point per reserved block." width="100%" style="display: block; margin: auto;"></p>
 <p>The full-track AIC favours four states in both families. Three states
-improve on two in every reserved block, with pooled gains of 0.042 and
-0.041 nats per step for gamma and Weibull. The regular gamma four-state
-fits improve on three in every block, by a further 0.0176 nats per step
+improve on two in every reserved block, with pooled gains of 0.043 and
+0.041 nats per step for gamma and Weibull. The eligible gamma four-state
+fits improve on three in every block, by a further 0.0136 nats per step
 when pooled. The Weibull four-state model has no pooled score because
 one training block has no numerically eligible fit at this restart
 budget.</p>
-<p>Both full-track four-state fits fail the default taxonomy on
-occupancy alone. The rarest states contain 318 gamma steps and 317
-Weibull steps. A 5% cutoff requires at least 319 of these 6,375 steps.
-That is a difference of only one or two steps, not evidence that a
-fourth state does not exist.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<p>The gamma full-track four-state fit fails the default taxonomy on
+occupancy alone: its rarest state contains 293 steps (4.6%). A 5% cutoff
+requires at least 319 of these 6,375 steps. The Weibull fit passes all
+default taxonomy checks, with 470 steps (7.4%) in its rarest state.
+These checks describe our chosen requirements, not the existence of a
+fourth biological state.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">occupancy_policy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gamma"</span>, <span class="st">"weibull"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">family</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="va">comparison</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">family</span>, <span class="st">"::length_4"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.04</span>, <span class="fl">.05</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">threshold</span><span class="op">)</span> <span class="op">{</span></span>
@@ -352,30 +443,30 @@ fourth state does not exist.</p>
 <tr class="odd">
 <td align="left">gamma</td>
 <td align="right">0.04</td>
-<td align="right">318</td>
+<td align="right">293</td>
 <td align="left">TRUE</td>
 </tr>
 <tr class="even">
 <td align="left">gamma</td>
 <td align="right">0.05</td>
-<td align="right">318</td>
+<td align="right">293</td>
 <td align="left">FALSE</td>
 </tr>
 <tr class="odd">
 <td align="left">weibull</td>
 <td align="right">0.04</td>
-<td align="right">317</td>
+<td align="right">470</td>
 <td align="left">TRUE</td>
 </tr>
 <tr class="even">
 <td align="left">weibull</td>
 <td align="right">0.05</td>
-<td align="right">317</td>
-<td align="left">FALSE</td>
+<td align="right">470</td>
+<td align="left">TRUE</td>
 </tr>
 </tbody>
 </table>
-<p>At 4%, both full-track taxonomies pass without changing the fitted
+<p>At 4%, the gamma taxonomy also passes without changing the fitted
 model. This is a sensitivity check chosen after seeing the result. It is
 not a recommendation to lower the cutoff until a preferred answer
 passes. Decide what occupancy is useful for the ecological question, and
@@ -412,14 +503,14 @@ block.</caption>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
 <td align="right">3</td>
-<td align="right">-4.4735</td>
-<td align="right">-4.4735</td>
+<td align="right">-4.2318</td>
+<td align="right">-4.2318</td>
 </tr>
 <tr class="even">
 <td align="left">8</td>
 <td align="left">weibull</td>
 <td align="left">TRUE</td>
-<td align="left">FALSE</td>
+<td align="left">TRUE</td>
 <td align="right">2</td>
 <td align="right">NA</td>
 <td align="right">NA</td>
@@ -446,12 +537,13 @@ A failed curvature check means the usual coefficient intervals are
 unavailable. It can reflect difficult optimisation or weak
 identification. This diagnostic alone cannot establish which explanation
 is responsible.</p>
-<p>Five of the forty four-state attempts return errors: four
-movement-anchor starts contain zero transition probabilities, and one
-produces nonfinite emissions. Sixteen more do not yield a Hessian that
-can be scaled. These outcomes remain in <code>comparison$starts</code>;
-they are not counted as successful optimisations. The remaining nineteen
-pass the strict numerical screen.</p>
+<p>Four of the forty four-state attempts return errors because their
+initial transition matrices contain zero probabilities. Twenty more do
+not yield a Hessian that can be scaled. These outcomes remain in
+<code>comparison$starts</code>; they are not counted as successful
+optimisations. The remaining sixteen pass the strict numerical screen.
+Only four of these are full-track fits: three gamma starts recover the
+same solution, and one Weibull start passes.</p>
 <p>The paper replication also moves the block boundaries from
 approximately one-third and two-thirds to one-quarter and three-quarters
 of the steps, while keeping whole segments. It compares two versus three
@@ -469,52 +561,52 @@ label is mapped to the two-state label with which it shares the most
 steps. Several new states may share the same parent. This mapping
 describes these fitted sequences; it does not validate the labels
 against behaviour in the field.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">changes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_ssf_state_labels.html">compare_ssf_state_labels</a></span><span class="op">(</span><span class="va">comparison</span>,</span>
 <span>  from <span class="op">=</span> <span class="st">"gamma::length_2"</span>, to <span class="op">=</span> <span class="st">"gamma::length_3"</span>, threshold <span class="op">=</span> <span class="fl">.70</span><span class="op">)</span></span>
 <span><span class="va">changes</span><span class="op">$</span><span class="va">crosswalk</span></span>
 <span><span class="co">#&gt;        to</span></span>
 <span><span class="co">#&gt; from    Short Intermediate Long</span></span>
-<span><span class="co">#&gt;   Short  2732         1897    2</span></span>
-<span><span class="co">#&gt;   Long      1          723 1020</span></span>
+<span><span class="co">#&gt;   Short  2685         1963    1</span></span>
+<span><span class="co">#&gt;   Long      2          641 1083</span></span>
 <span><span class="va">changes</span><span class="op">$</span><span class="va">mapping</span></span>
 <span><span class="co">#&gt;        Short Intermediate         Long </span></span>
 <span><span class="co">#&gt;      "Short"      "Short"       "Long"</span></span></code></pre></div>
-<p>The gamma models disagree on the parent label for 726 steps.
-Separately, 1384 steps have a largest smoothed probability below 0.70 in
+<p>The gamma models disagree on the parent label for 644 steps.
+Separately, 1417 steps have a largest smoothed probability below 0.70 in
 the three-state fit. This threshold helps read the map; it is not a
 calibrated probability of classification error.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">changes</span><span class="op">$</span><span class="va">steps</span></span>
 <span><span class="co"># Use the 96-step window from the state-count analysis. It was chosen to</span></span>
 <span><span class="co"># show changes while including all three states, not as a representative sample.</span></span>
 <span><span class="va">window</span> <span class="op">&lt;-</span> <span class="fl">4047</span><span class="op">:</span><span class="fl">4142</span></span>
 <span><span class="va">colour_state</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Short <span class="op">=</span> <span class="st">"#156d73"</span>, Intermediate <span class="op">=</span> <span class="st">"#7a509a"</span>, Long <span class="op">=</span> <span class="st">"#ab482b"</span><span class="op">)</span></span>
 <span><span class="va">state_map</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">field</span>, <span class="va">title</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">d</span><span class="op">[</span><span class="va">window</span>, <span class="op">]</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_segment.html" class="external-link">geom_segment</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x0</span>, <span class="va">y0</span>, xend <span class="op">=</span> <span class="va">x</span>, yend <span class="op">=</span> <span class="va">y</span>, colour <span class="op">=</span> <span class="va">.data</span><span class="op">[[</span><span class="va">field</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">.7</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, colour <span class="op">=</span> <span class="va">.data</span><span class="op">[[</span><span class="va">field</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">d</span><span class="op">[</span><span class="va">window</span><span class="op">[</span><span class="fl">1L</span><span class="op">]</span>, <span class="op">]</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">x0</span>, <span class="va">y0</span><span class="op">)</span>,</span>
+<span>  <span class="fu">ggplot</span><span class="op">(</span><span class="va">d</span><span class="op">[</span><span class="va">window</span>, <span class="op">]</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">geom_segment</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">x0</span>, <span class="va">y0</span>, xend <span class="op">=</span> <span class="va">x</span>, yend <span class="op">=</span> <span class="va">y</span>, colour <span class="op">=</span> <span class="va">.data</span><span class="op">[[</span><span class="va">field</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, linewidth <span class="op">=</span> <span class="fl">.7</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">geom_point</span><span class="op">(</span><span class="fu">aes</span><span class="op">(</span><span class="va">x</span>, <span class="va">y</span>, colour <span class="op">=</span> <span class="va">.data</span><span class="op">[[</span><span class="va">field</span><span class="op">]</span><span class="op">]</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">geom_point</span><span class="op">(</span>data <span class="op">=</span> <span class="va">d</span><span class="op">[</span><span class="va">window</span><span class="op">[</span><span class="fl">1L</span><span class="op">]</span>, <span class="op">]</span>, <span class="fu">aes</span><span class="op">(</span><span class="va">x0</span>, <span class="va">y0</span><span class="op">)</span>,</span>
 <span>      shape <span class="op">=</span> <span class="fl">21</span>, fill <span class="op">=</span> <span class="st">"white"</span>, colour <span class="op">=</span> <span class="st">"#193541"</span>, size <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="va">colour_state</span>, drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html" class="external-link">coord_equal</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
-<span>    <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="va">title</span>, x <span class="op">=</span> <span class="st">"Relative easting (km)"</span>, y <span class="op">=</span> <span class="st">"Relative northing (km)"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
+<span>    <span class="fu">scale_colour_manual</span><span class="op">(</span>values <span class="op">=</span> <span class="va">colour_state</span>, drop <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span> <span class="op">+</span> <span class="fu">coord_equal</span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>    <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="va">title</span>, x <span class="op">=</span> <span class="st">"Relative easting (km)"</span>, y <span class="op">=</span> <span class="st">"Relative northing (km)"</span>, colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">overview</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">comparison</span>, type <span class="op">=</span> <span class="st">"track"</span>, from <span class="op">=</span> <span class="st">"gamma::length_2"</span>, to <span class="op">=</span> <span class="st">"gamma::length_3"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/annotate.html" class="external-link">annotate</a></span><span class="op">(</span><span class="st">"rect"</span>, xmin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">x</span><span class="op">[</span><span class="va">window</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">.3</span>, xmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">x</span><span class="op">[</span><span class="va">window</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fl">.3</span>,</span>
+<span>  <span class="fu">annotate</span><span class="op">(</span><span class="st">"rect"</span>, xmin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">x</span><span class="op">[</span><span class="va">window</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">.3</span>, xmax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">x</span><span class="op">[</span><span class="va">window</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fl">.3</span>,</span>
 <span>    ymin <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">window</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fl">.3</span>, ymax <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">y</span><span class="op">[</span><span class="va">window</span><span class="op">]</span><span class="op">)</span> <span class="op">+</span> <span class="fl">.3</span>,</span>
 <span>    fill <span class="op">=</span> <span class="cn">NA</span>, colour <span class="op">=</span> <span class="st">"#193541"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"All 6,375 steps"</span>, subtitle <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"All 6,375 steps"</span>, subtitle <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>    x <span class="op">=</span> <span class="st">"Relative easting (km)"</span>, y <span class="op">=</span> <span class="st">"Relative northing (km)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"none"</span><span class="op">)</span></span>
 <span><span class="va">change_map</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">comparison</span>, type <span class="op">=</span> <span class="st">"track"</span>,</span>
 <span>  from <span class="op">=</span> <span class="st">"gamma::length_2"</span>, to <span class="op">=</span> <span class="st">"gamma::length_3"</span>, step_index <span class="op">=</span> <span class="va">window</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html" class="external-link">labs</a></span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Changes and assignment support"</span>, subtitle <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  <span class="fu">labs</span><span class="op">(</span>title <span class="op">=</span> <span class="st">"Changes and assignment support"</span>, subtitle <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>    x <span class="op">=</span> <span class="st">"Relative easting (km)"</span>, y <span class="op">=</span> <span class="st">"Relative northing (km)"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guides.html" class="external-link">guides</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/guide_legend.html" class="external-link">guide_legend</a></span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu">theme</span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">guides</span><span class="op">(</span>colour <span class="op">=</span> <span class="fu">guide_legend</span><span class="op">(</span>nrow <span class="op">=</span> <span class="fl">2</span>, byrow <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">(</span><span class="va">overview</span> <span class="op">+</span> <span class="fu">state_map</span><span class="op">(</span><span class="st">".state_from"</span>, <span class="st">"Two states"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">state_map</span><span class="op">(</span><span class="st">".state_to"</span>, <span class="st">"Three states"</span><span class="op">)</span> <span class="op">+</span> <span class="va">change_map</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_layout.html" class="external-link">plot_layout</a></span><span class="op">(</span>ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://patchwork.data-imaginist.com/reference/plot_annotation.html" class="external-link">plot_annotation</a></span><span class="op">(</span>caption <span class="op">=</span></span>
+<span>  <span class="fu">plot_layout</span><span class="op">(</span>ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="fu">plot_annotation</span><span class="op">(</span>caption <span class="op">=</span></span>
 <span>    <span class="st">"The box locates the same 96-step window. Uncertain means maximum smoothed probability below 0.70."</span><span class="op">)</span></span></code></pre></div>
 <p><img src="zebra-state-count_files/figure-html/map-1.png" class="r-plt" alt="The complete zebra track locates a 96-step window. Three detail panels show two-state labels, three-state labels, and changes in parent label or low assignment support." width="100%" style="display: block; margin: auto;"></p>
 <p>These maps use the full-track fits. They show how interpretation
@@ -531,7 +623,7 @@ requirement. Grassland is the reference level, so the coefficient row is
 <code>habitatwoodland</code>. The rule requires the upper end of its
 usual two-sided 95% Wald interval to lie below zero in the long
 state.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">length_and_woodland</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssf_taxonomy.html">ssf_taxonomy</a></span><span class="op">(</span></span>
 <span>  <span class="st">"length_and_woodland"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Short"</span>, <span class="st">"Intermediate"</span>, <span class="st">"Long"</span><span class="op">)</span>,</span>
 <span>  formula <span class="op">=</span> <span class="va">selection</span>, order_by <span class="op">=</span> <span class="st">"mean_step"</span>,</span>
@@ -572,14 +664,16 @@ reason to question the label, not to rename the state silently.</p>
 <div class="section level2">
 <h2 id="make-the-ecological-choice">Make the ecological choice<a class="anchor" aria-label="anchor" href="#make-the-ecological-choice"></a>
 </h2>
-<p>For this track we retain three states for interpretation. Their
-full-track fits pass the numerical and length-taxonomy checks, both
-families improve held-out prediction, and their length profiles are
-similar. Four states may predict better under the relaxed screen, but
-their parameter uncertainty is not reliable here. This is a choice
-supported by these diagnostics, not proof of a true biological state
-count. Independent activity observations or a second animal would
-provide evidence that this comparison cannot supply.</p>
+<p>For this track we use three states for the ecological illustration.
+Their full-track fits pass the numerical and length-taxonomy checks,
+both families improve held-out prediction, and their length profiles are
+similar. Four states remain plausible: gamma predicts better but fails
+our 5% occupancy rule, while Weibull passes the full-track taxonomy but
+lacks one held-out score. Many four-state starts also fail the numerical
+screen. These results do not settle the true biological state count.
+Report these qualifications alongside the three-state interpretation.
+Independent activity observations or a second animal would provide
+evidence that this comparison cannot supply.</p>
 <p>For your own data, replace the formula, labels, ordering and rules in
 the example. Keep the comparison blocks fixed across candidates, inspect
 missing scores and failed checks, then look at the trajectory before
@@ -594,12 +688,12 @@ version 2</a>.</p>
 <p>The rule context contains joint covariance and a table identifying
 each coefficient by its state label and term. This comparison uses the
 covariance between the two persistence coefficients:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="va">comparison</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="st">"gamma::length_3"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assess_taxonomy.html">assess_taxonomy</a></span><span class="op">(</span><span class="va">fit3</span>, <span class="va">taxonomies</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span>, <span class="st">"area"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ssf_contrast.html">ssf_contrast</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">context</span>, <span class="st">"cos_angle"</span>, from <span class="op">=</span> <span class="st">"Short"</span>, to <span class="op">=</span> <span class="st">"Intermediate"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        term  from           to  estimate  std_error     lower     upper</span></span>
-<span><span class="co">#&gt; 1 cos_angle Short Intermediate 0.5978168 0.06269644 0.4749341 0.7206996</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 cos_angle Short Intermediate 0.5662646 0.06356588 0.4416777 0.6908514</span></span></code></pre></div>
 <p>The estimate is Intermediate minus Short. An interval entirely above
 zero would support an additional positive-difference rule, conditional
 on this fitted model. Deciding to add that rule after seeing these
@@ -620,7 +714,7 @@ directional persistence, supported by a coefficient contrast.</p>
 illustrates how to write ecological requirements; it is not an
 independent test of these behaviours. The factor <code>habitat</code>
 refers to the endpoint. Grassland is its reference level.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"zebra-ecological-taxonomy.R"</span>,</span>
 <span>  package <span class="op">=</span> <span class="st">"behavSSF"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">zebra_ecological_taxonomy</span></span>
@@ -645,7 +739,7 @@ refers to the endpoint. Grassland is its reference level.</p>
 <span><span class="co">#&gt;                   habitats, travel)$upper &lt; 0))</span></span>
 <span><span class="co">#&gt;         })</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ecology</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assess_taxonomy.html">assess_taxonomy</a></span><span class="op">(</span><span class="va">fit3</span>, <span class="fu">zebra_ecological_taxonomy</span><span class="op">(</span><span class="op">)</span>, convention <span class="op">=</span> <span class="st">"area"</span><span class="op">)</span></span>
 <span><span class="va">ecology</span><span class="op">$</span><span class="va">checks</span></span>
 <span><span class="co">#&gt;                  converged                    hessian </span></span>
@@ -660,7 +754,7 @@ refers to the endpoint. Grassland is its reference level.</p>
 <span><span class="co">#&gt;                       TRUE                       TRUE </span></span>
 <span><span class="co">#&gt; travel_grassland_selection </span></span>
 <span><span class="co">#&gt;                       TRUE</span></span></code></pre></div>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Local movement"</span> <span class="op">=</span> <span class="st">"#784B8B"</span>,</span>
 <span>  <span class="st">"Grassland movement"</span> <span class="op">=</span> <span class="st">"#B6501C"</span>, <span class="st">"Persistent grassland travel"</span> <span class="op">=</span> <span class="st">"#166484"</span><span class="op">)</span></span>
 <span><span class="va">effect_terms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cos_diff_theta_to_target"</span>,</span>
@@ -678,7 +772,7 @@ intervals include zero. We therefore describe grassland selection,
 rather than habitat-directed travelling. Selection of an endpoint
 habitat and orientation towards a target fixed at the start of a step
 are different quantities.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_ssf_states.html">plot_ssf_states</a></span><span class="op">(</span><span class="va">fit3</span>, assessment <span class="op">=</span> <span class="va">ecology</span>, step_scale <span class="op">=</span> <span class="fl">1000</span>, step_unit <span class="op">=</span> <span class="st">"m"</span>,</span>
 <span>  coord_unit <span class="op">=</span> <span class="st">"km"</span>, segment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">fit3</span><span class="op">$</span><span class="va">observations</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  step_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">96</span><span class="op">)</span>, terms <span class="op">=</span> <span class="va">effect_terms</span>, term_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">effect_names</span>, <span class="va">effect_terms</span><span class="op">)</span>,</span>
@@ -692,41 +786,41 @@ taller page.</p>
 <p>The console gives the same covariate estimates and intervals, grouped
 by state. Reference habitats are supplied in the labels below; the
 package does not guess factor coding from coefficient names.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit3</span>, assessment <span class="op">=</span> <span class="va">ecology</span>, term_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">effect_names</span>, <span class="va">effect_terms</span><span class="op">)</span>,</span>
 <span>  step_scale <span class="op">=</span> <span class="fl">1000</span>, step_unit <span class="op">=</span> <span class="st">"m"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Fitted HMM-SSF</span></span>
 <span><span class="co">#&gt; 3 state(s) | 6,375 decoded steps | 26 segment(s)</span></span>
 <span><span class="co">#&gt; Step-length family: gamma | normalisation: importance | measure: area </span></span>
-<span><span class="co">#&gt; Log likelihood: 12327.57 </span></span>
-<span><span class="co">#&gt; Converged: TRUE | positive Hessian: TRUE | scaled gradient: 4.66e-10 </span></span>
+<span><span class="co">#&gt; Log likelihood: 12302.5 </span></span>
+<span><span class="co">#&gt; Converged: TRUE | positive Hessian: TRUE | scaled gradient: 1.51e-10 </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; States (decoded steps)</span></span>
 <span><span class="co">#&gt;  State                       Steps Share Mean step (m)</span></span>
-<span><span class="co">#&gt;  Local movement              2733  42.9%  33.8        </span></span>
-<span><span class="co">#&gt;  Persistent grassland travel 1022  16.0% 698.0        </span></span>
-<span><span class="co">#&gt;  Grassland movement          2620  41.1% 162.0        </span></span>
+<span><span class="co">#&gt;  Local movement              2687  42.1%  33.1        </span></span>
+<span><span class="co">#&gt;  Persistent grassland travel 1084  17.0% 685.0        </span></span>
+<span><span class="co">#&gt;  Grassland movement          2604  40.8% 156.0        </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Additional SSF covariates by state</span></span>
 <span><span class="co">#&gt;   Estimate [95% Wald CI]</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Local movement</span></span>
-<span><span class="co">#&gt;     Direction to grassland target: 0.0456 [-0.0182, 0.110]</span></span>
-<span><span class="co">#&gt;     Bushed grassland vs grassland: -0.119 [-0.375, 0.137]</span></span>
-<span><span class="co">#&gt;     Bushland vs grassland: -0.138 [-0.545, 0.269]</span></span>
-<span><span class="co">#&gt;     Woodland vs grassland: -0.133 [-1.07, 0.805]</span></span>
+<span><span class="co">#&gt;     Direction to grassland target: 0.0378 [-0.0271, 0.103]</span></span>
+<span><span class="co">#&gt;     Bushed grassland vs grassland: -0.0901 [-0.355, 0.175]</span></span>
+<span><span class="co">#&gt;     Bushland vs grassland: -0.0824 [-0.507, 0.343]</span></span>
+<span><span class="co">#&gt;     Woodland vs grassland: -0.174 [-1.11, 0.758]</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Persistent grassland travel</span></span>
-<span><span class="co">#&gt;     Direction to grassland target: 0.0148 [-0.141, 0.171]</span></span>
-<span><span class="co">#&gt;     Bushed grassland vs grassland: -1.76 [-2.02, -1.51]</span></span>
-<span><span class="co">#&gt;     Bushland vs grassland: -3.03 [-3.35, -2.70]</span></span>
-<span><span class="co">#&gt;     Woodland vs grassland: -3.34 [-3.76, -2.92]</span></span>
+<span><span class="co">#&gt;     Direction to grassland target: 0.0427 [-0.106, 0.191]</span></span>
+<span><span class="co">#&gt;     Bushed grassland vs grassland: -1.74 [-1.99, -1.50]</span></span>
+<span><span class="co">#&gt;     Bushland vs grassland: -3.01 [-3.32, -2.69]</span></span>
+<span><span class="co">#&gt;     Woodland vs grassland: -3.39 [-3.80, -2.97]</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Grassland movement</span></span>
-<span><span class="co">#&gt;     Direction to grassland target: 0.0606 [-0.0122, 0.133]</span></span>
-<span><span class="co">#&gt;     Bushed grassland vs grassland: -0.603 [-0.791, -0.415]</span></span>
-<span><span class="co">#&gt;     Bushland vs grassland: -1.48 [-1.79, -1.18]</span></span>
-<span><span class="co">#&gt;     Woodland vs grassland: -1.20 [-1.61, -0.784]</span></span>
+<span><span class="co">#&gt;     Direction to grassland target: 0.0616 [-0.0119, 0.135]</span></span>
+<span><span class="co">#&gt;     Bushed grassland vs grassland: -0.556 [-0.744, -0.369]</span></span>
+<span><span class="co">#&gt;     Bushland vs grassland: -1.39 [-1.70, -1.09]</span></span>
+<span><span class="co">#&gt;     Woodland vs grassland: -1.07 [-1.49, -0.660]</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;   Effects condition on the other model terms.</span></span>
 <span><span class="co">#&gt;   CIs condition on the fitted model and labels; they do not account for their</span></span>
@@ -757,16 +851,16 @@ your rules.</p>
 set cannot have its own conditional selection effect. It can interact
 with a movement or endpoint term. The <a href="condor-taxonomies.html">condor example</a> uses altitude known at
 the start of a step to modify turning persistence.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ssf_state_contrasts.html">ssf_state_contrasts</a></span><span class="op">(</span><span class="va">fit3</span>, terms <span class="op">=</span> <span class="st">"habitatwoodland"</span>, assessment <span class="op">=</span> <span class="va">ecology</span><span class="op">)</span></span>
 <span><span class="co">#&gt;              term                        from                          to</span></span>
 <span><span class="co">#&gt; 1 habitatwoodland              Local movement Persistent grassland travel</span></span>
 <span><span class="co">#&gt; 2 habitatwoodland              Local movement          Grassland movement</span></span>
 <span><span class="co">#&gt; 3 habitatwoodland Persistent grassland travel          Grassland movement</span></span>
-<span><span class="co">#&gt;    estimate std_error     lower       upper</span></span>
-<span><span class="co">#&gt; 1 -3.205221 0.5191172 -4.222672 -2.18776984</span></span>
-<span><span class="co">#&gt; 2 -1.065998 0.5610825 -2.165700  0.03370335</span></span>
-<span><span class="co">#&gt; 3  2.139223 0.3135488  1.524678  2.75376712</span></span>
+<span><span class="co">#&gt;     estimate std_error     lower      upper</span></span>
+<span><span class="co">#&gt; 1 -3.2115771 0.5148687 -4.220701 -2.2024530</span></span>
+<span><span class="co">#&gt; 2 -0.8986645 0.5544368 -1.985341  0.1880117</span></span>
+<span><span class="co">#&gt; 3  2.3129126 0.3120939  1.701220  2.9246055</span></span>
 <span><span class="fu"><a href="../reference/plot_ssf_states.html">plot_ssf_states</a></span><span class="op">(</span><span class="va">fit3</span>, panel <span class="op">=</span> <span class="st">"contrasts"</span>, assessment <span class="op">=</span> <span class="va">ecology</span>,</span>
 <span>  terms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"habitatbushed grassland"</span>, <span class="st">"habitatbushland"</span>, <span class="st">"habitatwoodland"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><img src="zebra-state-count_files/figure-html/state-effect-differences-1.png" class="r-plt" alt="Between-state differences in zebra habitat selection with joint-covariance confidence intervals." width="100%" style="display: block; margin: auto;"></p>

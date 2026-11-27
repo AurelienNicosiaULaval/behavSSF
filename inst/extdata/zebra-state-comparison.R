@@ -1,6 +1,6 @@
 # Reconstruct the common choices using the deposited vegetation grid.
 # Positions and step lengths are in km. The target was fixed at the step origin.
-zebra_state_data <- function(seed = 660301L, n_controls = 128L) {
+zebra_state_data <- function(seed = 660301L, n_controls = 100L) {
   gps <- readRDS(system.file('extdata', 'hwange-zebra-steps.rds', package = 'behavSSF', mustWork = TRUE))
   gps <- gps[as.integer(table(gps$ID)[gps$ID]) > 1L, ]
   grid <- readRDS(system.file('extdata', 'hwange-zebra-habitat.rds', package = 'behavSSF', mustWork = TRUE))

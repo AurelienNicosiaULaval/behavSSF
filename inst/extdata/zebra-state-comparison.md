@@ -20,15 +20,20 @@ They are example code, not an exported modelling API.
 The targets were defined at the step origins in the prepared GPS data.
 Two singleton segments are excluded for the established matched cohort,
 leaving 6,375 steps in 26 segments. The chronological blocks contain 1,961,
-2,085 and 2,329 steps. Seed 660301 generates 128 proposed controls per step,
-with 565 outside-map controls discarded. The Cartesian sampling density
+2,085 and 2,329 steps. Seed 660301 generates 100 proposed controls per step,
+with 416 outside-map controls discarded, leaving 637,084 controls in total
+and 98 to 100 per step. The count of 100 is a fixed budget for this example,
+not a package constraint or a precision threshold. It is configurable
+through `n_controls`; changing it requires a new comparison using common
+choices for all candidates. The saved fits do not establish stability to
+other budgets or seeds. The Cartesian sampling density
 is the raw gamma/log-normal length mixture divided by `2*pi*step`.
 After map rejection this is proportional to the conditioned proposal.
 The common factor cancels from conditional choices; an absolute physical
 normaliser would require the conditioned density or the original draw count.
 
 `zebra-state-comparison.rds` is the saved result of the full code shown in
-the state-count vignette, run on 7 November 2026 with behavSSF 0.1.0.9009 and
+the state-count vignette, run on 26 November 2026 with behavSSF 0.1.0.9014 and
 R 4.5.0 on macOS arm64 using six workers. It includes the starts audit, movement profiles and coefficients for each successful start,
 block scores, full-data fits and assessments for one to four states under
 gamma and Weibull lengths. The cache avoids repeating 32 fitting jobs when
