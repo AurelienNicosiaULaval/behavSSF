@@ -75,6 +75,8 @@ Canonical movement coefficients also need a consistent conversion; see
 For exact fitting without controls, use \code{\link[=prepare_ssf_steps]{prepare_ssf_steps()}}. In that
 constructor, \code{density_measure} declares the reference measure of the exact
 likelihood; there are no sampling densities to supply.
+Both constructors record the measure in the prepared data. \code{\link[=fit_ssf]{fit_ssf()}}
+carries it into the fit for \code{\link[=assess_taxonomy]{assess_taxonomy()}} to use.
 }
 
 \examples{

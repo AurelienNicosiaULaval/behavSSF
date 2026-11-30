@@ -52,9 +52,10 @@ length \code{r}. They can describe the same spatial model when the kernel is
 converted consistently; changing this argument alone does not convert a model.
 
 This constructor uses observed steps without control points or proposal
-weights. The argument declares the measure for the exact likelihood and
-movement summaries. It does not choose a step-length distribution or change
-the observed lengths and angles. See \code{\link[=prepare_ssf_data]{prepare_ssf_data()}} when controls and
-their sampling densities are supplied, and \code{\link[=convert_movement_coefficients]{convert_movement_coefficients()}}
-for conversion of canonical movement coefficients between measures.
+weights. The prepared steps store the measure so that \code{\link[=fit_ssf]{fit_ssf()}} can use
+it in the exact likelihood and \code{\link[=assess_taxonomy]{assess_taxonomy()}} can use it for movement
+summaries. Choose the step-length distribution separately in \code{\link[=fit_ssf]{fit_ssf()}}.
+See \code{\link[=prepare_ssf_data]{prepare_ssf_data()}} for input with controls and sampling densities, and
+\code{\link[=convert_movement_coefficients]{convert_movement_coefficients()}} for conversion of canonical movement
+coefficients between measures.
 }

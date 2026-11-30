@@ -72,6 +72,8 @@
 #' For exact fitting without controls, use [prepare_ssf_steps()]. In that
 #' constructor, `density_measure` declares the reference measure of the exact
 #' likelihood; there are no sampling densities to supply.
+#' Both constructors record the measure in the prepared data. [fit_ssf()]
+#' carries it into the fit for [assess_taxonomy()] to use.
 #' @export
 #' @examples
 #' d <- data.frame(ID = 1, stratum = rep(1:3, each = 2),

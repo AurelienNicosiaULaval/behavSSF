@@ -1,5 +1,8 @@
 # behavSSF 0.1.0.9014
 
+* `assess_taxonomy()` now uses the fitted density measure by default.
+  An explicit `convention` must match that measure.
+
 * The zebra state-count example now proposes 100 controls per step. Its
   saved fits, validation scores and ecological figures have been recalculated
   on the common retained pool. The control budget remains configurable.

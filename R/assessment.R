@@ -76,7 +76,11 @@ movement_metrics <- function(coefficients, convention, step_family = NULL, step_
 #' @param fit An `ssf_fit` object.
 #' @param taxonomy One of `HDT_F_R`, `T_F_R`, `T_E`, or `Other`, or a
 #'   specification created with [ssf_taxonomy()].
-#' @param convention Kernel convention passed to [movement_metrics()].
+#' @param convention Optional reference measure for [movement_metrics()].
+#'   The default, `NULL`, uses the measure recorded in `fit` during data
+#'   preparation. An explicit value must match the fitted measure. Fits without
+#'   a declared measure must be refitted with `density_measure` set to
+#'   `"area"` or `"step_angle"`.
 #' @param target Name of a target-direction coefficient for HDT.
 #' @param min_occupancy Minimum Viterbi occupancy, between zero and one.
 #' @param persistence_bounds Open lower and upper self-transition bounds.
@@ -89,7 +93,8 @@ movement_metrics <- function(coefficients, convention, step_family = NULL, step_
 #'   `metrics`, `occupancy`, and `reasons`. Wald intervals do not adjust for
 #'   model selection and numerical convergence alone does not establish adequacy.
 #' @export
-assess_taxonomy <- function(fit, taxonomy, convention, target = "cos_diff_theta_to_target",
+assess_taxonomy <- function(fit, taxonomy, convention = NULL,
+                            target = "cos_diff_theta_to_target",
                             min_occupancy = 0.05, persistence_bounds = c(0.05, 0.95),
                             min_mean_gap = 0, score_tolerance = 0.01) {
   custom <- inherits(taxonomy, "ssf_taxonomy")
@@ -99,7 +104,9 @@ assess_taxonomy <- function(fit, taxonomy, convention, target = "cos_diff_theta_
   if (!is.character(measure) || length(measure) != 1L || is.na(measure) ||
       !measure %in% c("area", "step_angle"))
     .stop("Ecological assessment requires an explicit fitted density measure.")
-  if (measure != convention)
+  if (!is.null(convention) &&
+      (!is.character(convention) || length(convention) != 1L ||
+       is.na(convention) || convention != measure))
     .stop("The metric convention must match the fitted density measure.")
   .scalar(min_occupancy, "min_occupancy", 0, 1)
   .scalar(min_mean_gap, "min_mean_gap", 0)
@@ -111,7 +118,7 @@ assess_taxonomy <- function(fit, taxonomy, convention, target = "cos_diff_theta_
   expected <- if (custom) length(taxonomy$labels) else .reference_state_counts[[taxonomy]]
   if (fit$n_states != expected) .stop("taxonomy and fitted state count disagree.")
   if (custom) .check_taxonomy_formula(fit, taxonomy)
-  m <- movement_metrics(fit$coefficients, convention, fit$step_family,
+  m <- movement_metrics(fit$coefficients, measure, fit$step_family,
     if (is.null(fit$step_max)) Inf else fit$step_max)
   k <- fit$n_states
   occ <- tabulate(fit$state, nbins = k) / length(fit$state)

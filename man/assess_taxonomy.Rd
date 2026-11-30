@@ -8,7 +8,7 @@
 assess_taxonomy(
   fit,
   taxonomy,
-  convention,
+  convention = NULL,
   target = "cos_diff_theta_to_target",
   min_occupancy = 0.05,
   persistence_bounds = c(0.05, 0.95),
@@ -24,7 +24,11 @@ assess_taxonomy(
 \item{taxonomy}{One of \code{HDT_F_R}, \code{T_F_R}, \code{T_E}, or \code{Other}, or a
 specification created with \code{\link[=ssf_taxonomy]{ssf_taxonomy()}}.}
 
-\item{convention}{Kernel convention passed to \code{\link[=movement_metrics]{movement_metrics()}}.}
+\item{convention}{Optional reference measure for \code{\link[=movement_metrics]{movement_metrics()}}.
+The default, \code{NULL}, uses the measure recorded in \code{fit} during data
+preparation. An explicit value must match the fitted measure. Fits without
+a declared measure must be refitted with \code{density_measure} set to
+\code{"area"} or \code{"step_angle"}.}
 
 \item{target}{Name of a target-direction coefficient for HDT.}
 

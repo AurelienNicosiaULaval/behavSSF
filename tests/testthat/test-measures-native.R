@@ -75,6 +75,10 @@ test_that("annotated measures prevent inconsistent ecological assessment", {
   expect_error(fit_guided_ssf(d, convention = "area"), "Annotate")
   f <- structure(list(density_measure = "area"), class = "ssf_fit")
   expect_error(assess_taxonomy(f, "Other", "step_angle"), "must match")
+  expect_error(assess_taxonomy(f, "Other", NA_character_), "must match")
   f$density_measure <- "unspecified"
+  expect_error(assess_taxonomy(f, "Other"), "explicit fitted density measure")
   expect_error(assess_taxonomy(f, "Other", "area"), "explicit fitted density measure")
+  f$density_measure <- NULL
+  expect_error(assess_taxonomy(f, "Other"), "explicit fitted density measure")
 })

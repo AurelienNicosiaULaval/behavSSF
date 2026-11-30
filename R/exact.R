@@ -29,11 +29,12 @@
 #' converted consistently; changing this argument alone does not convert a model.
 #'
 #' This constructor uses observed steps without control points or proposal
-#' weights. The argument declares the measure for the exact likelihood and
-#' movement summaries. It does not choose a step-length distribution or change
-#' the observed lengths and angles. See [prepare_ssf_data()] when controls and
-#' their sampling densities are supplied, and [convert_movement_coefficients()]
-#' for conversion of canonical movement coefficients between measures.
+#' weights. The prepared steps store the measure so that [fit_ssf()] can use
+#' it in the exact likelihood and [assess_taxonomy()] can use it for movement
+#' summaries. Choose the step-length distribution separately in [fit_ssf()].
+#' See [prepare_ssf_data()] for input with controls and sampling densities, and
+#' [convert_movement_coefficients()] for conversion of canonical movement
+#' coefficients between measures.
 #' @return An ssf_steps data frame with canonical covariates and metadata.
 #' @export
 prepare_ssf_steps <- function(data, density_measure, id = "ID", time = NULL,

@@ -50,6 +50,21 @@ fixture_fit <- function() {
                         max_abs_gradient = 0)), class = "ssf_fit")
 }
 
+test_that("taxonomy assessment reads both density measures from the fit", {
+  fit <- fixture_fit()
+  area <- assess_taxonomy(fit, "HDT_F_R")
+  expect_identical(area, assess_taxonomy(fit, "HDT_F_R", "area"))
+
+  fit$coefficients <- convert_movement_coefficients(fit$coefficients,
+                                                    "area", "step_angle")
+  fit$density_measure <- "step_angle"
+  step_angle <- assess_taxonomy(fit, "HDT_F_R")
+  expect_identical(step_angle,
+                   assess_taxonomy(fit, "HDT_F_R", convention = "step_angle"))
+  expect_equal(step_angle$metrics$mean_step, area$metrics$mean_step)
+  expect_error(assess_taxonomy(fit, "HDT_F_R", "area"), "must match")
+})
+
 test_that("taxonomy rules are invariant to state numbering", {
   f <- fixture_fit()
   a <- assess_taxonomy(f, "HDT_F_R", "area")
