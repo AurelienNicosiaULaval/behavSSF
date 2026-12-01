@@ -185,7 +185,8 @@ assess_taxonomy <- function(fit, taxonomy, convention = NULL,
 #' @param convention Required kernel convention, see [movement_metrics()].
 #' @param target Optional name of a target-direction column for the built-in
 #'   HDT candidate. Custom candidates supply covariates in their formula.
-#' @param n_starts,short_iter,long_iter,spread,seed Fitting controls, see [fit_ssf()].
+#' @param n_starts,short_iter,long_iter,spread,seed,n_long Fitting controls,
+#'   see [fit_ssf()].
 #' @param min_occupancy,persistence_bounds,min_mean_gap,score_tolerance Assessment controls,
 #'   see [assess_taxonomy()].
 #' @param engine Fitting engine passed to [fit_ssf()].
@@ -207,7 +208,7 @@ fit_guided_ssf <- function(data, convention, target = NULL, n_starts = 5L,
                            persistence_bounds = c(0.05, 0.95), min_mean_gap = 0,
                            engine = c("native", "R"), score_tolerance = 0.01,
                            normalization = c("importance", "exact"), step_ar = FALSE,
-                           taxonomies = NULL, step_family = NULL) {
+                           taxonomies = NULL, step_family = NULL, n_long = 1L) {
   family <- .step_family(step_family)
   convention <- match.arg(convention, c("area", "step_angle"))
   engine <- match.arg(engine)
@@ -224,6 +225,7 @@ fit_guided_ssf <- function(data, convention, target = NULL, n_starts = 5L,
   .scalar(min_mean_gap, "min_mean_gap", 0)
   .scalar(score_tolerance, "score_tolerance", 0)
   .scalar(n_starts, "n_starts", 1, 10000, TRUE)
+  .scalar(n_long, "n_long", 1, n_starts, TRUE)
   .scalar(short_iter, "short_iter", 1, 1e6, TRUE)
   .scalar(long_iter, "long_iter", 1, 1e6, TRUE)
   if (!is.numeric(persistence_bounds) || length(persistence_bounds) != 2L ||
@@ -268,7 +270,7 @@ fit_guided_ssf <- function(data, convention, target = NULL, n_starts = 5L,
       attempt <- tryCatch({
         model <- fit_ssf(data, candidate$formula, candidate$n_states, n_starts, short_iter,
                          long_iter, spread, engine = engine, normalization = normalization,
-                         step_family = family)
+                         step_family = family, n_long = n_long)
         list(fit = model, assessment = NULL, error = NULL)
       }, error = function(e) list(fit = NULL, assessment = NULL,
                                   error = conditionMessage(e), starts = e$attempts))

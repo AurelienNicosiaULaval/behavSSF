@@ -132,10 +132,11 @@
 #'
 #' Uses either the published SSF importance approximation or exact canonical
 #' kernel normalisation, with the HMM forward algorithm,
-#' through either a compiled analytic-gradient engine or an independent R reference. All fitted SSF and transition
-#' parameters are passed from the best short run to the long run. Errors and
-#' warnings are retained for every attempt. This implementation prioritises
-#' verifiability, with cross-checks between the two engines.
+#' through either a compiled analytic-gradient engine or an independent R
+#' reference. The best short runs continue with longer optimisations, using
+#' all fitted parameters from each short run. The fit retains the highest
+#' likelihood found, favouring a long result within numerical tolerance.
+#' The start log records errors and warnings for every attempt.
 #'
 #' @param data Case-control data accepted by [prepare_ssf_data()], or observed
 #'   [prepare_ssf_steps()] data when normalization is exact.
@@ -147,11 +148,7 @@
 #'   A lag only contributes when its step is available in the same segment.
 #'   The absolute lag coefficients sum to less than one in each state.
 #' @param n_states Number of hidden states, between 1 and 6.
-#' @param n_starts Number of short runs. A one-state model uses one run.
-#'   The best short run is polished with the long budget. Use
-#'   [diagnose_ssf_restarts()] to polish starts independently and compare
-#'   distinct solutions. A successful local fit does not establish a global
-#'   maximum.
+#' @param n_starts Number of short runs. A one-state model uses one short run.
 #' @param short_iter,long_iter Maximum BFGS iterations for short and long phases.
 #' @param spread Positive standard deviation of initial perturbations. A scalar
 #'   or named vector with one entry for each SSF design column.
@@ -194,6 +191,10 @@
 #'   `transition_hour`. Each state has its own curve. The curve adds to
 #'   the log mean after any AR(1) adjustment. The gamma shape remains fixed
 #'   within each state.
+#' @param n_long Maximum number of short runs to continue, from one to
+#'   `n_starts`. The default continues the best short run. A one-state
+#'   model continues its only short run. Use [diagnose_ssf_restarts()]
+#'   to continue every start independently and compare distinct solutions.
 #' @return An `ssf_fit` object containing coefficients, transition matrix,
 #'   log likelihood, covariance when the Hessian is positive definite, decoded
 #'   states, smoothed probabilities, diagnostics, and the full start log.
@@ -224,7 +225,7 @@ fit_ssf <- function(data, formula = ~ step + log_step + cos_angle, n_states = 2L
                     spread = 0.5, seed = NULL, engine = c("native", "R"),
                     initial_values = NULL, normalization = c("importance", "exact"),
                     transition_hour = NULL, transition_harmonics = 2L, step_harmonics = 0L,
-                    step_family = NULL) {
+                    step_family = NULL, n_long = 1L) {
   user_call <- match.call()
   family <- .step_family(step_family)
   family_model <- !is.null(family)
@@ -234,6 +235,7 @@ fit_ssf <- function(data, formula = ~ step + log_step + cos_angle, n_states = 2L
   exact <- normalization == "exact"
   .scalar(n_states, "n_states", 1, 6, TRUE)
   .scalar(n_starts, "n_starts", 1, 10000, TRUE)
+  .scalar(n_long, "n_long", 1, n_starts, TRUE)
   .scalar(short_iter, "short_iter", 1, 1e6, TRUE)
   .scalar(long_iter, "long_iter", 1, 1e6, TRUE)
   d <- if (family_model) .family_design(data, formula, family, exact) else
@@ -377,16 +379,25 @@ fit_ssf <- function(data, formula = ~ step + log_step + cos_angle, n_states = 2L
       .optim_attempt(starts[[s]], objective$fn, short_iter, "short", s,
                       gradient = objective$gr))
     values <- vapply(attempts, function(x) if (is.null(x$fit)) Inf else x$fit$value, numeric(1))
-    if (all(!is.finite(values))) stop(errorCondition(
+    eligible <- which(is.finite(values))
+    if (!length(eligible)) stop(errorCondition(
       "Every short run failed.", class = "ssf_fitting_error",
       attempts = do.call(rbind, c(list(baseline$log), lapply(attempts, `[[`, "log")))))
-    best <- which.min(values)
-    short <- attempts[[best]]$fit
+    shortlist <- utils::head(eligible[order(values[eligible])], n_long)
     # Continue from all fitted parameters, including transitions.
-    long <- .optim_attempt(short$par, objective$fn, long_iter, "long", best, TRUE,
-                            gradient = objective$gr)
-    retained <- !is.null(long$fit) && long$fit$value <= short$value + 1e-8
-    fit <- if (retained) long$fit else short
+    long_runs <- lapply(shortlist, function(i) {
+      .optim_attempt(attempts[[i]]$fit$par, objective$fn, long_iter, "long", i,
+                     hessian = TRUE, gradient = objective$gr)
+    })
+    long_values <- vapply(long_runs, function(x) {
+      if (is.null(x$fit)) Inf else x$fit$value
+    }, numeric(1))
+    best <- shortlist[[1L]]
+    best_long <- which.min(long_values)
+    retained <- long_values[[best_long]] <= values[[best]] + 1e-8
+    if (retained) best <- shortlist[[best_long]]
+    short <- attempts[[best]]$fit
+    fit <- if (retained) long_runs[[best_long]]$fit else short
     if (!retained) fit$hessian <- tryCatch(stats::optimHess(fit$par, objective$fn, gr = objective$gr),
                                            error = function(e) NULL)
     jacobian_at <- function(par) {
@@ -430,7 +441,7 @@ fit_ssf <- function(data, formula = ~ step + log_step + cos_angle, n_states = 2L
                   score_refinement = list(before = refinement$before, scaled_before = refinement$scaled_before, steps = refinement$steps),
                   objective = if (!is.null(objective$diagnostics)) objective$diagnostics() else NULL),
                 starts = do.call(rbind, c(list(baseline$log),
-                             lapply(attempts, `[[`, "log"), list(long$log))),
+                             lapply(attempts, `[[`, "log"), lapply(long_runs, `[[`, "log"))),
                 formula = formula, seed = seed, engine = engine,
                 density_measure = attr(d$data, "density_measure"),
                 normalization = normalization, step_max = if (is.null(attr(d$data, "step_max"))) Inf else attr(d$data, "step_max"),

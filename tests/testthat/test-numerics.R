@@ -56,13 +56,42 @@ test_that("one-state maximum agrees with an exact binomial reference", {
   d <- data.frame(ID = 1, stratum = rep(seq_len(n), each = 2),
                   obs = rep(c(1, 0), n), w = 1,
                   x = as.vector(rbind(chosen, 1 - chosen)))
-  fit <- fit_ssf(d, ~ x, n_states = 1, short_iter = 10, long_iter = 100, seed = 93)
+  fit <- fit_ssf(d, ~ x, n_states = 1, short_iter = 10, long_iter = 100, seed = 93,
+                 n_long = 3L)
   expect_equal(unname(coef(fit)[1, 1]), log(5 / 15), tolerance = 1e-5)
   expect_equal(as.numeric(logLik(fit)), 5 * log(.25) + 15 * log(.75), tolerance = 1e-8)
   expect_true(fit$diagnostics$converged)
   expect_true(fit$diagnostics$hessian_positive)
   expect_equal(fit$diagnostics$objective_agreement, 0)
   expect_equal(fit$diagnostics$long_start, fit$diagnostics$short_parameters)
+  expect_equal(sum(fit$starts$phase == "short"), 1L)
+  expect_equal(sum(fit$starts$phase == "long"), 1L)
+})
+
+test_that("multiple long runs continue the best short fits and retain one fit", {
+  set.seed(714L)
+  steps <- prepare_ssf_steps(data.frame(ID = 1L, step = rgamma(150L, 2, 3),
+    angle = runif(150L, -pi, pi)), density_measure = "area")
+  fit <- fit_ssf(steps, n_starts = 4L, short_iter = 12L, long_iter = 100L,
+                 seed = 42L, normalization = "exact", n_long = 3L)
+  short <- subset(fit$starts, phase == "short" & is.finite(objective))
+  long <- subset(fit$starts, phase == "long")
+  expect_equal(long$start, head(short$start[order(short$objective)], 3L))
+  best_short <- which.min(short$objective)
+  best_long <- which.min(replace(long$objective, is.na(long$objective), Inf))
+  retained <- is.finite(long$objective[best_long]) &&
+    long$objective[best_long] <= short$objective[best_short] + 1e-8
+  expect_identical(fit$diagnostics$long_run_retained, retained)
+  expect_equal(fit$diagnostics$best_start,
+    if (retained) long$start[best_long] else short$start[best_short])
+  expect_error(fit_ssf(steps, normalization = "exact", n_starts = 2L, n_long = 3L),
+               "n_long")
+
+  taxonomy <- ssf_taxonomy("lengths", c("Short", "Long"), order_by = "mean_step")
+  guided <- fit_guided_ssf(steps, convention = "area", normalization = "exact",
+    taxonomies = list(taxonomy), n_starts = 4L, short_iter = 12L,
+    long_iter = 100L, n_long = 3L, seed = 42L)
+  expect_equal(sum(guided$history$lengths$fit$starts$phase == "long"), 3L)
 })
 
 test_that("kernel conventions have analytically distinct gamma shapes", {

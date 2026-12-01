@@ -21,7 +21,8 @@ fit_guided_ssf(
   normalization = c("importance", "exact"),
   step_ar = FALSE,
   taxonomies = NULL,
-  step_family = NULL
+  step_family = NULL,
+  n_long = 1L
 )
 }
 \arguments{
@@ -32,7 +33,8 @@ fit_guided_ssf(
 \item{target}{Optional name of a target-direction column for the built-in
 HDT candidate. Custom candidates supply covariates in their formula.}
 
-\item{n_starts, short_iter, long_iter, spread, seed}{Fitting controls, see \code{\link[=fit_ssf]{fit_ssf()}}.}
+\item{n_starts, short_iter, long_iter, spread, seed, n_long}{Fitting controls,
+see \code{\link[=fit_ssf]{fit_ssf()}}.}
 
 \item{min_occupancy, persistence_bounds, min_mean_gap, score_tolerance}{Assessment controls,
 see \code{\link[=assess_taxonomy]{assess_taxonomy()}}.}

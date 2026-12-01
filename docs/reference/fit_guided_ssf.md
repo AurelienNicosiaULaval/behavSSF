@@ -27,7 +27,8 @@ fit_guided_ssf(
   normalization = c("importance", "exact"),
   step_ar = FALSE,
   taxonomies = NULL,
-  step_family = NULL
+  step_family = NULL,
+  n_long = 1L
 )
 ```
 
@@ -47,7 +48,7 @@ fit_guided_ssf(
   Optional name of a target-direction column for the built-in HDT
   candidate. Custom candidates supply covariates in their formula.
 
-- n_starts, short_iter, long_iter, spread, seed:
+- n_starts, short_iter, long_iter, spread, seed, n_long:
 
   Fitting controls, see
   [`fit_ssf()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/fit_ssf.md).

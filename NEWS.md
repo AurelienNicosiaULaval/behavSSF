@@ -1,5 +1,9 @@
 # behavSSF 0.1.0.9014
 
+* `fit_ssf()` and `fit_guided_ssf()` accept `n_long` to continue several of
+  the best short runs. The default continues one, and the start log shows
+  which runs were continued.
+
 * `assess_taxonomy()` now uses the fitted density measure by default.
   An explicit `convention` must match that measure.
 

@@ -3,10 +3,10 @@
 Uses either the published SSF importance approximation or exact
 canonical kernel normalisation, with the HMM forward algorithm, through
 either a compiled analytic-gradient engine or an independent R
-reference. All fitted SSF and transition parameters are passed from the
-best short run to the long run. Errors and warnings are retained for
-every attempt. This implementation prioritises verifiability, with
-cross-checks between the two engines.
+reference. The best short runs continue with longer optimisations, using
+all fitted parameters from each short run. The fit retains the highest
+likelihood found, favouring a long result within numerical tolerance.
+The start log records errors and warnings for every attempt.
 
 ## Usage
 
@@ -26,7 +26,8 @@ fit_ssf(
   transition_hour = NULL,
   transition_harmonics = 2L,
   step_harmonics = 0L,
-  step_family = NULL
+  step_family = NULL,
+  n_long = 1L
 )
 ```
 
@@ -56,11 +57,7 @@ fit_ssf(
 
 - n_starts:
 
-  Number of short runs. A one-state model uses one run. The best short
-  run is polished with the long budget. Use
-  [`diagnose_ssf_restarts()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/diagnose_ssf_restarts.md)
-  to polish starts independently and compare distinct solutions. A
-  successful local fit does not establish a global maximum.
+  Number of short runs. A one-state model uses one short run.
 
 - short_iter, long_iter:
 
@@ -133,6 +130,14 @@ fit_ssf(
   density measure. The Weibull shape is estimated. Positive parameters
   are optimised on the log scale. NULL uses the original
   coefficient-form interface, including its gamma lag models.
+
+- n_long:
+
+  Maximum number of short runs to continue, from one to `n_starts`.
+  The default continues the best short run. A one-state model continues
+  its only short run. Use
+  [`diagnose_ssf_restarts()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/diagnose_ssf_restarts.md)
+  to continue every start independently and compare distinct solutions.
 
 ## Value
 

@@ -19,7 +19,8 @@ fit_ssf(
   transition_hour = NULL,
   transition_harmonics = 2L,
   step_harmonics = 0L,
-  step_family = NULL
+  step_family = NULL,
+  n_long = 1L
 )
 }
 \arguments{
@@ -36,11 +37,7 @@ The absolute lag coefficients sum to less than one in each state.}
 
 \item{n_states}{Number of hidden states, between 1 and 6.}
 
-\item{n_starts}{Number of short runs. A one-state model uses one run.
-The best short run is polished with the long budget. Use
-\code{\link[=diagnose_ssf_restarts]{diagnose_ssf_restarts()}} to polish starts independently and compare
-distinct solutions. A successful local fit does not establish a global
-maximum.}
+\item{n_starts}{Number of short runs. A one-state model uses one short run.}
 
 \item{short_iter, long_iter}{Maximum BFGS iterations for short and long phases.}
 
@@ -93,6 +90,11 @@ named \verb{step_*} in the coefficient matrix use the natural scale and
 are independent of the density measure. The Weibull shape is estimated.
 Positive parameters are optimised on the log scale. NULL uses the
 original coefficient-form interface, including its gamma lag models.}
+
+\item{n_long}{Maximum number of short runs to continue, from one to
+\code{n_starts}. The default continues the best short run. A one-state
+model continues its only short run. Use \code{\link[=diagnose_ssf_restarts]{diagnose_ssf_restarts()}}
+to continue every start independently and compare distinct solutions.}
 }
 \value{
 An \code{ssf_fit} object containing coefficients, transition matrix,
@@ -123,8 +125,9 @@ changes of parameter units, not arbitrary nonlinear reparameterisations.
 \description{
 Uses either the published SSF importance approximation or exact canonical
 kernel normalisation, with the HMM forward algorithm,
-through either a compiled analytic-gradient engine or an independent R reference. All fitted SSF and transition
-parameters are passed from the best short run to the long run. Errors and
-warnings are retained for every attempt. This implementation prioritises
-verifiability, with cross-checks between the two engines.
+through either a compiled analytic-gradient engine or an independent R
+reference. The best short runs continue with longer optimisations, using
+all fitted parameters from each short run. The fit retains the highest
+likelihood found, favouring a long result within numerical tolerance.
+The start log records errors and warnings for every attempt.
 }
