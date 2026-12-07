@@ -1,4 +1,4 @@
-# behavSSF 0.1.0.9014
+# behavSSF 0.1.0.9015
 
 * `fit_ssf()` and `fit_guided_ssf()` accept `n_long` to continue several of
   the best short runs. The default continues one, and the start log shows
@@ -10,6 +10,8 @@
 * The zebra state-count example now proposes 100 controls per step. Its
   saved fits, validation scores and ecological figures have been recalculated
   on the common retained pool. The control budget remains configurable.
+
+# behavSSF 0.1.0.9014
 
 * The ecological overview combines the trajectory, movement densities and
   additional covariate intervals on one page with a single state legend.
