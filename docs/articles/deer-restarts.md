@@ -6,16 +6,39 @@ to see where this happens. We give the states the names Short steps and
 Long steps in order of fitted mean length. The names describe movement
 over a six-hour interval.
 
-## Fit the model from several starting values
+## Prepare the data
 
-The track comes from the [`deer` dataset in
-`amt`](https://search.r-project.org/CRAN/refmans/amt/html/deer.html). We
-kept a step when its interval and the preceding interval were both
-within ten minutes of six hours and in the same source burst. The
-preceding interval supplies the incoming heading for the turn angle.
-This leaves 759 steps in 29 uninterrupted segments. The prepared data
-are included with the package, with coordinates and lengths in
-kilometres.
+The source is the [`deer` dataset in
+`amt`](https://search.r-project.org/CRAN/refmans/amt/html/deer.html)
+0.3.1.0: 826 GPS fixes in 35 source bursts. The file included with
+`behavSSF` already contains steps. Its preparation is implemented in
+`data-raw/prepare-deer.R` in the source repository.
+
+We retain a step when its interval and the preceding interval are each
+within ten minutes of six hours and all three fixes belong to the same
+source burst. The preceding interval provides the incoming heading for
+the turning angle. Each break in regularity starts a new segment, so the
+segment IDs differ from the original burst IDs. This leaves 759 steps in
+29 segments.
+
+Lengths and map coordinates are converted from metres to kilometres. The
+same origin is subtracted from all start and end coordinates; it is the
+coordinate-wise floor of the mean retained endpoint in kilometres.
+Angles are in radians, and `time_utc` retains the original endpoint
+times. Before shifting the coordinates, we project the original
+endpoints from EPSG:3035 to the forest raster’s coordinate system and
+read the 25 m `sh_forest` cell. The resulting `end_in_forest` column
+records observed endpoint use, without comparing it with available
+habitat. Source fix and burst IDs are retained in the file.
+
+This vignette uses all 759 steps. The matched comparison with `hmmSSF`
+in the article removes the three segments containing a single step,
+leaving 756 steps in 26 segments. Reading the RDS below loads the
+prepared steps;
+[`prepare_ssf_steps()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/prepare_ssf_steps.md)
+checks and structures them for fitting.
+
+## Fit the model from several starting values
 
 ``` r
 
@@ -44,6 +67,15 @@ short_long <- ssf_taxonomy(
 )
 ```
 
+`density_measure = "area"` expresses the fitted density per unit area in
+the plane. The alternative, `"step_angle"`, expresses it jointly in step
+length and turning angle. The corresponding density per unit area is the
+length-turn density divided by step length; switching the argument alone
+does not convert a model. This choice does not select a step-length
+distribution. There are no control points or sampling densities in this
+exact fit. `time = "time_utc"` identifies the observation time column
+and checks that times increase within each segment.
+
 We require the long-step mean to be more than twice the short-step mean.
 This is a rule for this example. The model uses step lengths and turns
 with exact normalisation. For a first look at another track, a call like
@@ -53,6 +85,12 @@ this runs 30 random starts.
 
 check <- diagnose_ssf_restarts(steps, short_long, n_starts = 30, seed = 60200)
 ```
+
+Here `n_starts` is the number of independently fitted random
+initialisations, and `seed` makes the search reproducible. Exact
+normalisation is the default for these observed steps. The diagnostic
+retains the distinct admissible solutions it finds; additional starts
+may find another solution.
 
 For the deer we use the 176 starts listed at the end of the page. Each
 start gets its own fit, and all fits use the same model and data.
@@ -69,11 +107,63 @@ print(check)
     ##         1     67       59.65201            0
     ##         2     95       52.38869          325
 
-The solution numbers follow the log likelihood, with the highest value
-first. Two fits count as the same solution if their likelihoods and
-parameters are close and they give the same decoded labels after
-aligning the states. `check$restarts` gives the outcome of every start,
-including the reason for each rejection.
+## Read the output
+
+`print(check)` shows a short version of the solution table. The full
+table keeps the start index and the likelihood gap as well:
+
+``` r
+
+check$solutions
+```
+
+    ##   solution representative_start log_likelihood
+    ## 1        1                   66       59.65201
+    ## 2        2                  141       52.38869
+    ##   delta_log_likelihood n_restarts n_changed_vs_best
+    ## 1             0.000000         67                 0
+    ## 2             7.263316         95               325
+
+| Column | How to read it |
+|----|----|
+| `solution` | Rank by decreasing log likelihood among the admissible solutions found. Solution 1 is the best fit found in this search. It is not a state number. |
+| `representative_start` | Row of `check$restarts` containing the start whose fit represents this solution. It has the highest likelihood within its group. This index is not a random seed. |
+| `log_likelihood` | Log likelihood of that representative fit. Larger values are better for the same model, data and controls. |
+| `delta_log_likelihood` | Log likelihood of solution 1 minus this row’s value. Zero is the reference; a smaller gap is better. This is not a p-value. |
+| `n_restarts` | Number of admissible starts grouped into this solution, including the representative. |
+| `n_changed_vs_best` | Number of fitted steps with a different Viterbi label from solution 1, after aligning states by taxonomy label. |
+
+Read the second row as follows. Start 141 represents solution 2, with
+log likelihood 52.38869, which is 7.26332 below solution 1. This
+solution was found by 95 admissible starts and changes the labels of 325
+of the 759 fitted steps relative to solution 1. To inspect its
+representative start and fit:
+
+``` r
+
+check$restarts[check$solutions$representative_start[2], ]
+```
+
+    ##     start  group solution     status log_likelihood reason
+    ## 141   141 Near B        2 admissible       52.38869
+
+``` r
+
+second_fit <- check$fits[[check$solutions$solution[2]]]
+```
+
+Two fits are grouped only if their likelihoods and parameters are close
+and their decoded labels agree after alignment. `n_restarts` depends on
+the starting values tried; it is not a probability that a solution is
+correct. The best fit found is not a guarantee of the global maximum.
+These values describe this 759-step exact fit. The article’s matched
+comparison uses 756 steps and shared controls, so its likelihoods and
+counts differ.
+
+`check$restarts` gives the outcome of every start, including failed fits
+and rejected fits with their reasons. If no fit is admissible,
+`check$solutions` has no rows. Solution numbers belong to this search
+and may change in another run.
 
 |                | Solution 1 | Solution 2 | Unsuccessful |
 |:---------------|-----------:|-----------:|-------------:|

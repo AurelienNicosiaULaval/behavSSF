@@ -77,6 +77,11 @@ script](https://github.com/AurelienNicosiaULaval/behavSSF/blob/main/analysis/ele
 ·
 [Tables](https://github.com/AurelienNicosiaULaval/behavSSF/tree/main/vignettes/articles/elephant-results)
 
+The code below pins the historical package version used for this
+benchmark. See the [installation
+instructions](https://aureliennicosiaulaval.github.io/behavSSF/index.html#installation)
+for the current release.
+
 ``` r
 
 install.packages("remotes")

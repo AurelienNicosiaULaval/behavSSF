@@ -32,22 +32,49 @@ prepare_ssf_steps(
 
 - density_measure:
 
-  Required: area or step_angle. This determines the reference measure of
-  the exact likelihood, not an importance proposal.
+  Required reference measure for the fitted density. Use `"area"` for
+  density per unit planar area (`dx dy`), or `"step_angle"` for joint
+  density in step length and turning angle (`dr dtheta`).
 
 - id:
 
-  Name of the independent segment column.
+  Name of the column identifying independent, uninterrupted segments.
 
 - time:
 
-  Optional numeric or POSIXct time column.
+  Optional name of a numeric or POSIXct observation time column. When
+  supplied, times must increase within each segment.
 
 - expected_interval:
 
-  Optional positive interval between consecutive observations in a
-  segment, in seconds for POSIXct times.
+  Optional positive interval used to check the spacing of consecutive
+  observations within each segment. Requires `time`. Use the units of
+  the numeric time column, or seconds for POSIXct times. A different
+  interval raises an error; this argument does not resample the track.
 
 ## Value
 
 An ssf_steps data frame with canonical covariates and metadata.
+
+## Choosing the density measure
+
+With `density_measure = "area"`, the likelihood describes where a step
+ends in the plane. With `"step_angle"`, it describes the step's length
+and turn jointly. Since `dx dy = r dr dtheta`, the two densities differ
+by the step length `r`. They can describe the same spatial model when
+the kernel is converted consistently; changing this argument alone does
+not convert a model.
+
+This constructor uses observed steps without control points or proposal
+weights. The prepared steps store the measure so that
+[`fit_ssf()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/fit_ssf.md)
+can use it in the exact likelihood and
+[`assess_taxonomy()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/assess_taxonomy.md)
+can use it for movement summaries. Choose the step-length distribution
+separately in
+[`fit_ssf()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/fit_ssf.md).
+See
+[`prepare_ssf_data()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/prepare_ssf_data.md)
+for input with controls and sampling densities, and
+[`convert_movement_coefficients()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/convert_movement_coefficients.md)
+for conversion of canonical movement coefficients between measures.

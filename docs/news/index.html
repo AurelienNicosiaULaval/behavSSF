@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">behavSSF</a>
 
-    <small class="nav-text text-info me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,6 +38,17 @@
       <small>Source: <a href="https://github.com/AurelienNicosiaULaval/behavSSF/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.0" id="behavssf-020">behavSSF 0.2.0<a class="anchor" aria-label="anchor" href="#behavssf-020"></a></h2>
+<ul><li>First stable GitHub release for the software article. The installation instructions and worked examples use the versioned source archive.</li>
+<li>Includes multiple long runs in <code><a href="../reference/fit_ssf.html">fit_ssf()</a></code> and <code><a href="../reference/fit_guided_ssf.html">fit_guided_ssf()</a></code>, the fitted density measure as the default in <code><a href="../reference/assess_taxonomy.html">assess_taxonomy()</a></code>, and the updated zebra state-count example with 100 proposed controls per step.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.0.9015" id="behavssf-0109015">behavSSF 0.1.0.9015<a class="anchor" aria-label="anchor" href="#behavssf-0109015"></a></h2>
+<ul><li><p><code><a href="../reference/fit_ssf.html">fit_ssf()</a></code> and <code><a href="../reference/fit_guided_ssf.html">fit_guided_ssf()</a></code> accept <code>n_long</code> to continue several of the best short runs. The default continues one, and the start log shows which runs were continued.</p></li>
+<li><p><code><a href="../reference/assess_taxonomy.html">assess_taxonomy()</a></code> now uses the fitted density measure by default. An explicit <code>convention</code> must match that measure.</p></li>
+<li><p>The zebra state-count example now proposes 100 controls per step. Its saved fits, validation scores and ecological figures have been recalculated on the common retained pool. The control budget remains configurable.</p></li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0.9014" id="behavssf-0109014">behavSSF 0.1.0.9014<a class="anchor" aria-label="anchor" href="#behavssf-0109014"></a></h2>
 <ul><li>The ecological overview combines the trajectory, movement densities and additional covariate intervals on one page with a single state legend. Shorter titles and a compact state table leave more room for the plots.</li>

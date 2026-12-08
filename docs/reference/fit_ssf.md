@@ -133,9 +133,9 @@ fit_ssf(
 
 - n_long:
 
-  Maximum number of short runs to continue, from one to `n_starts`.
-  The default continues the best short run. A one-state model continues
-  its only short run. Use
+  Maximum number of short runs to continue, from one to `n_starts`. The
+  default continues the best short run. A one-state model continues its
+  only short run. Use
   [`diagnose_ssf_restarts()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/diagnose_ssf_restarts.md)
   to continue every start independently and compare distinct solutions.
 

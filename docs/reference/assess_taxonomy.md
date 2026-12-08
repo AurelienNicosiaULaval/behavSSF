@@ -18,7 +18,7 @@ with
 assess_taxonomy(
   fit,
   taxonomy,
-  convention,
+  convention = NULL,
   target = "cos_diff_theta_to_target",
   min_occupancy = 0.05,
   persistence_bounds = c(0.05, 0.95),
@@ -44,8 +44,12 @@ print(x, ...)
 
 - convention:
 
-  Kernel convention passed to
+  Optional reference measure for
   [`movement_metrics()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/movement_metrics.md).
+  The default, `NULL`, uses the measure recorded in `fit` during data
+  preparation. An explicit value must match the fitted measure. Fits
+  without a declared measure must be refitted with `density_measure` set
+  to `"area"` or `"step_angle"`.
 
 - target:
 

@@ -17,37 +17,106 @@ The figures below use a saved run shipped with the package. The code to
 refit it is shown explicitly. Rendering this vignette reads the saved
 fits rather than repeating the full optimisation.
 
-The full comparison takes about 27 minutes with six workers on the
-reference macOS machine. Other machines and optimisation outcomes can
-take longer.
+The comparison fits 32 candidate and split combinations, each with the
+restart budget shown below. Runtime depends on the machine and
+optimisation outcomes.
 
 ## Prepare the same observations and alternatives
 
 The helper reconstructs the choice sets from the archived vegetation
-grid. It retains 6,375 half-hour steps in 26 segments and draws 128
+grid. It retains 6,375 half-hour steps in 26 segments and proposes 100
 controls per step from a mixture of gamma and log-normal lengths with
-uniform turns. It discards 565 proposed controls outside the vegetation
-map. Every candidate receives the same remaining alternatives. The
-weights retain the raw mixture density. Conditioning on staying inside
-the map would multiply all weights within a step by the same factor.
-That factor cancels from the conditional choice probabilities used here.
-We do not use these proportional weights to report an absolute physical
-normaliser. The nearest grassland target is fixed at the beginning of
-each step.
+uniform turns. Of these 637,500 proposed controls, 416 fall outside the
+vegetation map and are discarded. Every candidate receives the same
+637,084 retained controls. The retained count can therefore differ
+between steps. The weights retain the raw mixture density. Conditioning
+on staying inside the map would multiply all weights within a step by
+the same factor. That factor cancels from the conditional choice
+probabilities used here. We do not use these proportional weights to
+report an absolute physical normaliser. The nearest grassland target is
+fixed at the beginning of each step.
 
 ``` r
 
 library(behavSSF)
 source(system.file("extdata", "zebra-state-comparison.R",
   package = "behavSSF", mustWork = TRUE))
-choices <- zebra_state_data(seed = 660301L, n_controls = 128L)
+choices <- zebra_state_data(seed = 660301L, n_controls = 100L)
 blocks <- ssf_blocks(choices, n_blocks = 3L)
 ```
 
+### Set the control budget
+
+`n_controls = 100L` reproduces the pool used for the saved results. It
+is the default of this example helper, not a package requirement or a
+precision threshold. Other positive integer counts, such as 50 or 200,
+are accepted. The workflow does not choose this budget automatically.
+Before map rejection, there are `N * (J + 1)` rows for `N` observed
+steps and `J` proposed controls per step. Increasing the budget adds
+rows to store and evaluate at every fit.
+
+The following table checks how many controls remain with three budgets.
+It only reconstructs choice sets; it does not refit models or establish
+that their labels and predictive comparisons are stable.
+
+``` r
+
+control_counts <- do.call(rbind, lapply(c(50L, 100L, 200L), function(J) {
+  choices_J <- zebra_state_data(seed = 660301L, n_controls = J)
+  retained <- as.integer(table(choices_J$stratum)) - 1L
+  data.frame(
+    `Proposed per step` = J,
+    `Proposed total` = length(retained) * J,
+    `Outside map` = length(retained) * J - sum(retained),
+    `Retained total` = sum(retained),
+    `Retained per step` = paste(range(retained), collapse = " to "),
+    check.names = FALSE
+  )
+}))
+knitr::kable(control_counts, row.names = FALSE,
+  caption = "Choice-set sizes with seed 660301; no models are refitted here.")
+```
+
+| Proposed per step | Proposed total | Outside map | Retained total | Retained per step |
+|---:|---:|---:|---:|:---|
+| 50 | 318750 | 210 | 318540 | 48 to 50 |
+| 100 | 637500 | 416 | 637084 | 98 to 100 |
+| 200 | 1275000 | 862 | 1274138 | 196 to 200 |
+
+Choice-set sizes with seed 660301; no models are refitted here. {.table}
+
+To use 200 controls in a new comparison, replace the preparation call
+above with the following, then run
+[`compare_ssf_states()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/compare_ssf_states.md)
+below on these choices:
+
+``` r
+
+choices <- zebra_state_data(seed = 660301L, n_controls = 200L)
+blocks <- ssf_blocks(choices, n_blocks = 3L)
+```
+
+Changing the budget generates a new pool. Even with the same seed, the
+pools are not nested. A sensitivity analysis would use several budgets
+and seeds, refit every candidate on the same pool within each run, and
+keep the observations and validation blocks fixed. Compare candidate
+score differences and rankings within each pool: raw conditional choice
+scores refer to different sets of alternatives when the budget changes.
+
+The saved figures below use 100 proposed controls and seed 660301. They
+describe that budget and draw; their stability to other budgets has not
+been established. The movement-only sensitivity experiment in the
+article uses a different proposal and does not validate this budget for
+the vegetation models.
+
+The numeric `time` column records the step endpoint in seconds since the
+first endpoint in the prepared track. Consecutive observations within a
+segment are 1,800 seconds (30 minutes) apart.
 [`ssf_blocks()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/ssf_blocks.md)
-places chronological cuts near thirds of the track, while keeping each
-uninterrupted segment whole. Each block is reserved once. The other two
-blocks supply the training data, including all starting values.
+follows the order of the observed rows and places the cuts near thirds
+of the step count, keeping each segment whole. Each block is reserved
+once. The other two blocks supply the training data, including all
+starting values.
 
 | Block | Steps | Segments |
 |------:|------:|---------:|
@@ -141,14 +210,14 @@ self-transition probabilities.
 
 | Family | States | Numerical checks | Taxonomy passed | Blocks scored | Gain over two states |
 |:---|---:|:---|:---|:---|---:|
-| gamma | 1 | TRUE | TRUE | 3/3 | -0.199 |
+| gamma | 1 | TRUE | TRUE | 3/3 | -0.201 |
 | gamma | 2 | TRUE | TRUE | 3/3 | 0.000 |
-| gamma | 3 | TRUE | TRUE | 3/3 | 0.042 |
-| gamma | 4 | TRUE | FALSE | 3/3 | 0.060 |
-| weibull | 1 | TRUE | TRUE | 3/3 | -0.173 |
+| gamma | 3 | TRUE | TRUE | 3/3 | 0.043 |
+| gamma | 4 | TRUE | FALSE | 3/3 | 0.057 |
+| weibull | 1 | TRUE | TRUE | 3/3 | -0.174 |
 | weibull | 2 | TRUE | TRUE | 3/3 | 0.000 |
 | weibull | 3 | TRUE | TRUE | 3/3 | 0.041 |
-| weibull | 4 | TRUE | FALSE | 2/3 | NA |
+| weibull | 4 | TRUE | TRUE | 2/3 | NA |
 
 Strict held-out log-score gains per step, relative to two states of the
 same family. Missing values mean incomplete block coverage. {.table}
@@ -177,18 +246,19 @@ Weibull panels and one point per reserved
 block.](zebra-state-count_files/figure-html/scores-1.png)
 
 The full-track AIC favours four states in both families. Three states
-improve on two in every reserved block, with pooled gains of 0.042 and
-0.041 nats per step for gamma and Weibull. The regular gamma four-state
-fits improve on three in every block, by a further 0.0176 nats per step
+improve on two in every reserved block, with pooled gains of 0.043 and
+0.041 nats per step for gamma and Weibull. The eligible gamma four-state
+fits improve on three in every block, by a further 0.0136 nats per step
 when pooled. The Weibull four-state model has no pooled score because
 one training block has no numerically eligible fit at this restart
 budget.
 
-Both full-track four-state fits fail the default taxonomy on occupancy
-alone. The rarest states contain 318 gamma steps and 317 Weibull steps.
-A 5% cutoff requires at least 319 of these 6,375 steps. That is a
-difference of only one or two steps, not evidence that a fourth state
-does not exist.
+The gamma full-track four-state fit fails the default taxonomy on
+occupancy alone: its rarest state contains 293 steps (4.6%). A 5% cutoff
+requires at least 319 of these 6,375 steps. The Weibull fit passes all
+default taxonomy checks, with 470 steps (7.4%) in its rarest state.
+These checks describe our chosen requirements, not the existence of a
+fourth biological state.
 
 ``` r
 
@@ -205,16 +275,16 @@ knitr::kable(occupancy_policy)
 
 | Family  | Minimum | Smallest_state | Accepted |
 |:--------|--------:|---------------:|:---------|
-| gamma   |    0.04 |            318 | TRUE     |
-| gamma   |    0.05 |            318 | FALSE    |
-| weibull |    0.04 |            317 | TRUE     |
-| weibull |    0.05 |            317 | FALSE    |
+| gamma   |    0.04 |            293 | TRUE     |
+| gamma   |    0.05 |            293 | FALSE    |
+| weibull |    0.04 |            470 | TRUE     |
+| weibull |    0.05 |            470 | TRUE     |
 
-At 4%, both full-track taxonomies pass without changing the fitted
-model. This is a sensitivity check chosen after seeing the result. It is
-not a recommendation to lower the cutoff until a preferred answer
-passes. Decide what occupancy is useful for the ecological question, and
-report that policy along with prediction and numerical stability.
+At 4%, the gamma taxonomy also passes without changing the fitted model.
+This is a sensitivity check chosen after seeing the result. It is not a
+recommendation to lower the cutoff until a preferred answer passes.
+Decide what occupancy is useful for the ecological question, and report
+that policy along with prediction and numerical stability.
 
 The table separates fit reliability, the taxonomy decision and
 prediction. Read all three columns before choosing a state count. A
@@ -223,8 +293,8 @@ are poorly supported.
 
 |  | family | numerical_passed | taxonomy_passed | blocks_scored | mean_log_score | point_mean_log_score |
 |:---|:---|:---|:---|---:|---:|---:|
-| 4 | gamma | TRUE | FALSE | 3 | -4.4735 | -4.4735 |
-| 8 | weibull | TRUE | FALSE | 2 | NA | NA |
+| 4 | gamma | TRUE | FALSE | 3 | -4.2318 | -4.2318 |
+| 8 | weibull | TRUE | TRUE | 2 | NA | NA |
 
 Four-state results. Strict scores require every reserved block. {.table}
 
@@ -249,12 +319,13 @@ are unavailable. It can reflect difficult optimisation or weak
 identification. This diagnostic alone cannot establish which explanation
 is responsible.
 
-Five of the forty four-state attempts return errors: four
-movement-anchor starts contain zero transition probabilities, and one
-produces nonfinite emissions. Sixteen more do not yield a Hessian that
-can be scaled. These outcomes remain in `comparison$starts`; they are
-not counted as successful optimisations. The remaining nineteen pass the
-strict numerical screen.
+Four of the forty four-state attempts return errors because their
+initial transition matrices contain zero probabilities. Twenty more do
+not yield a Hessian that can be scaled. These outcomes remain in
+`comparison$starts`; they are not counted as successful optimisations.
+The remaining sixteen pass the strict numerical screen. Only four of
+these are full-track fits: three gamma starts recover the same solution,
+and one Weibull start passes.
 
 The paper replication also moves the block boundaries from approximately
 one-third and two-thirds to one-quarter and three-quarters of the steps,
@@ -280,15 +351,15 @@ changes <- compare_ssf_state_labels(comparison,
 changes$crosswalk
 #>        to
 #> from    Short Intermediate Long
-#>   Short  2732         1897    2
-#>   Long      1          723 1020
+#>   Short  2685         1963    1
+#>   Long      2          641 1083
 changes$mapping
-#>        Short Intermediate         Long
+#>        Short Intermediate         Long 
 #>      "Short"      "Short"       "Long"
 ```
 
-The gamma models disagree on the parent label for 726 steps. Separately,
-1384 steps have a largest smoothed probability below 0.70 in the
+The gamma models disagree on the parent label for 644 steps. Separately,
+1417 steps have a largest smoothed probability below 0.70 in the
 three-state fit. This threshold helps read the map; it is not a
 calibrated probability of classification error.
 
@@ -361,11 +432,11 @@ length_and_woodland <- ssf_taxonomy(
 fit3 <- comparison$fits[["gamma::length_3"]]
 assessment <- assess_taxonomy(fit3, length_and_woodland, convention = "area")
 assessment$checks
-#>                converged                  hessian                    score
-#>                     TRUE                     TRUE                     TRUE
-#>             valid_kernel               transition                occupancy
-#>                     TRUE                     TRUE                     TRUE
-#>              state_order             length_ratio lower_woodland_selection
+#>                converged                  hessian                    score 
+#>                     TRUE                     TRUE                     TRUE 
+#>             valid_kernel               transition                occupancy 
+#>                     TRUE                     TRUE                     TRUE 
+#>              state_order             length_ratio lower_woodland_selection 
 #>                     TRUE                     TRUE                     TRUE
 assessment$reasons
 #> character(0)
@@ -388,14 +459,16 @@ label, not to rename the state silently.
 
 ## Make the ecological choice
 
-For this track we retain three states for interpretation. Their
-full-track fits pass the numerical and length-taxonomy checks, both
-families improve held-out prediction, and their length profiles are
-similar. Four states may predict better under the relaxed screen, but
-their parameter uncertainty is not reliable here. This is a choice
-supported by these diagnostics, not proof of a true biological state
-count. Independent activity observations or a second animal would
-provide evidence that this comparison cannot supply.
+For this track we use three states for the ecological illustration.
+Their full-track fits pass the numerical and length-taxonomy checks,
+both families improve held-out prediction, and their length profiles are
+similar. Four states remain plausible: gamma predicts better but fails
+our 5% occupancy rule, while Weibull passes the full-track taxonomy but
+lacks one held-out score. Many four-state starts also fail the numerical
+screen. These results do not settle the true biological state count.
+Report these qualifications alongside the three-state interpretation.
+Independent activity observations or a second animal would provide
+evidence that this comparison cannot supply.
 
 For your own data, replace the formula, labels, ordering and rules in
 the example. Keep the comparison blocks fixed across candidates, inspect
@@ -419,7 +492,7 @@ fit3 <- comparison$fits[["gamma::length_3"]]
 a <- assess_taxonomy(fit3, taxonomies[[3]], "area")
 ssf_contrast(a$context, "cos_angle", from = "Short", to = "Intermediate")
 #>        term  from           to  estimate  std_error     lower     upper
-#> 1 cos_angle Short Intermediate 0.5978168 0.06269644 0.4749341 0.7206996
+#> 1 cos_angle Short Intermediate 0.5662646 0.06356588 0.4416777 0.6908514
 ```
 
 The estimate is Intermediate minus Short. An interval entirely above
@@ -448,24 +521,24 @@ endpoint. Grassland is its reference level.
 source(system.file("extdata", "zebra-ecological-taxonomy.R",
   package = "behavSSF", mustWork = TRUE))
 zebra_ecological_taxonomy
-#> function ()
+#> function () 
 #> {
-#>     ssf_taxonomy("grassland_movement", c("Local movement", "Grassland movement",
-#>         "Persistent grassland travel"), formula = ~cos_angle +
-#>         cos_diff_theta_to_target + habitat, order_by = "mean_step",
+#>     ssf_taxonomy("grassland_movement", c("Local movement", "Grassland movement", 
+#>         "Persistent grassland travel"), formula = ~cos_angle + 
+#>         cos_diff_theta_to_target + habitat, order_by = "mean_step", 
 #>         rules = function(s) {
 #>             local <- "Local movement"
 #>             middle <- "Grassland movement"
 #>             travel <- "Persistent grassland travel"
-#>             habitats <- c("habitatbushed grassland", "habitatbushland",
+#>             habitats <- c("habitatbushed grassland", "habitatbushland", 
 #>                 "habitatwoodland")
-#>             c(separated_lengths = s$metrics[middle, "mean_step"] >
-#>                 2 * s$metrics[local, "mean_step"] && s$metrics[travel,
-#>                 "mean_step"] > 2 * s$metrics[middle, "mean_step"],
-#>                 increasing_persistence = ssf_contrast(s, "cos_angle",
-#>                   local, middle)$lower > 0 && ssf_contrast(s,
-#>                   "cos_angle", middle, travel)$lower > 0, middle_grassland_selection = all(ssf_contrast(s,
-#>                   habitats, middle)$upper < 0), travel_grassland_selection = all(ssf_contrast(s,
+#>             c(separated_lengths = s$metrics[middle, "mean_step"] > 
+#>                 2 * s$metrics[local, "mean_step"] && s$metrics[travel, 
+#>                 "mean_step"] > 2 * s$metrics[middle, "mean_step"], 
+#>                 increasing_persistence = ssf_contrast(s, "cos_angle", 
+#>                   local, middle)$lower > 0 && ssf_contrast(s, 
+#>                   "cos_angle", middle, travel)$lower > 0, middle_grassland_selection = all(ssf_contrast(s, 
+#>                   habitats, middle)$upper < 0), travel_grassland_selection = all(ssf_contrast(s, 
 #>                   habitats, travel)$upper < 0))
 #>         })
 #> }
@@ -475,17 +548,17 @@ zebra_ecological_taxonomy
 
 ecology <- assess_taxonomy(fit3, zebra_ecological_taxonomy(), convention = "area")
 ecology$checks
-#>                  converged                    hessian
-#>                       TRUE                       TRUE
-#>                      score               valid_kernel
-#>                       TRUE                       TRUE
-#>                 transition                  occupancy
-#>                       TRUE                       TRUE
-#>                state_order          separated_lengths
-#>                       TRUE                       TRUE
-#>     increasing_persistence middle_grassland_selection
-#>                       TRUE                       TRUE
-#> travel_grassland_selection
+#>                  converged                    hessian 
+#>                       TRUE                       TRUE 
+#>                      score               valid_kernel 
+#>                       TRUE                       TRUE 
+#>                 transition                  occupancy 
+#>                       TRUE                       TRUE 
+#>                state_order          separated_lengths 
+#>                       TRUE                       TRUE 
+#>     increasing_persistence middle_grassland_selection 
+#>                       TRUE                       TRUE 
+#> travel_grassland_selection 
 #>                       TRUE
 ```
 
@@ -544,42 +617,42 @@ print(fit3, assessment = ecology, term_labels = setNames(effect_names, effect_te
   step_scale = 1000, step_unit = "m")
 #> Fitted HMM-SSF
 #> 3 state(s) | 6,375 decoded steps | 26 segment(s)
-#> Step-length family: gamma | normalisation: importance | measure: area
-#> Log likelihood: 12327.57
-#> Converged: TRUE | positive Hessian: TRUE | scaled gradient: 4.66e-10
-#>
+#> Step-length family: gamma | normalisation: importance | measure: area 
+#> Log likelihood: 12302.5 
+#> Converged: TRUE | positive Hessian: TRUE | scaled gradient: 1.51e-10 
+#> 
 #> States (decoded steps)
 #>  State                       Steps Share Mean step (m)
-#>  Local movement              2733  42.9%  33.8
-#>  Persistent grassland travel 1022  16.0% 698.0
-#>  Grassland movement          2620  41.1% 162.0
-#>
+#>  Local movement              2687  42.1%  33.1        
+#>  Persistent grassland travel 1084  17.0% 685.0        
+#>  Grassland movement          2604  40.8% 156.0        
+#> 
 #> Additional SSF covariates by state
 #>   Estimate [95% Wald CI]
-#>
+#> 
 #>   Local movement
-#>     Direction to grassland target: 0.0456 [-0.0182, 0.110]
-#>     Bushed grassland vs grassland: -0.119 [-0.375, 0.137]
-#>     Bushland vs grassland: -0.138 [-0.545, 0.269]
-#>     Woodland vs grassland: -0.133 [-1.07, 0.805]
-#>
+#>     Direction to grassland target: 0.0378 [-0.0271, 0.103]
+#>     Bushed grassland vs grassland: -0.0901 [-0.355, 0.175]
+#>     Bushland vs grassland: -0.0824 [-0.507, 0.343]
+#>     Woodland vs grassland: -0.174 [-1.11, 0.758]
+#> 
 #>   Persistent grassland travel
-#>     Direction to grassland target: 0.0148 [-0.141, 0.171]
-#>     Bushed grassland vs grassland: -1.76 [-2.02, -1.51]
-#>     Bushland vs grassland: -3.03 [-3.35, -2.70]
-#>     Woodland vs grassland: -3.34 [-3.76, -2.92]
-#>
+#>     Direction to grassland target: 0.0427 [-0.106, 0.191]
+#>     Bushed grassland vs grassland: -1.74 [-1.99, -1.50]
+#>     Bushland vs grassland: -3.01 [-3.32, -2.69]
+#>     Woodland vs grassland: -3.39 [-3.80, -2.97]
+#> 
 #>   Grassland movement
-#>     Direction to grassland target: 0.0606 [-0.0122, 0.133]
-#>     Bushed grassland vs grassland: -0.603 [-0.791, -0.415]
-#>     Bushland vs grassland: -1.48 [-1.79, -1.18]
-#>     Woodland vs grassland: -1.20 [-1.61, -0.784]
-#>
+#>     Direction to grassland target: 0.0616 [-0.0119, 0.135]
+#>     Bushed grassland vs grassland: -0.556 [-0.744, -0.369]
+#>     Bushland vs grassland: -1.39 [-1.70, -1.09]
+#>     Woodland vs grassland: -1.07 [-1.49, -0.660]
+#> 
 #>   Effects condition on the other model terms.
 #>   CIs condition on the fitted model and labels; they do not account for their
 #>   selection.
 #>   Use ssf_state_contrasts() to compare coefficients between states.
-#>
+#> 
 #> Mean steps describe the intrinsic kernel; hourly and lag effects are held at
 #> baseline.
 ```
@@ -618,10 +691,10 @@ ssf_state_contrasts(fit3, terms = "habitatwoodland", assessment = ecology)
 #> 1 habitatwoodland              Local movement Persistent grassland travel
 #> 2 habitatwoodland              Local movement          Grassland movement
 #> 3 habitatwoodland Persistent grassland travel          Grassland movement
-#>    estimate std_error     lower       upper
-#> 1 -3.205221 0.5191172 -4.222672 -2.18776984
-#> 2 -1.065998 0.5610825 -2.165700  0.03370335
-#> 3  2.139223 0.3135488  1.524678  2.75376712
+#>     estimate std_error     lower      upper
+#> 1 -3.2115771 0.5148687 -4.220701 -2.2024530
+#> 2 -0.8986645 0.5544368 -1.985341  0.1880117
+#> 3  2.3129126 0.3120939  1.701220  2.9246055
 plot_ssf_states(fit3, panel = "contrasts", assessment = ecology,
   terms = c("habitatbushed grassland", "habitatbushland", "habitatwoodland"))
 ```

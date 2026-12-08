@@ -13,11 +13,41 @@ provided the GPS track and vegetation raster used in the [Klappstein et
 al. archive](https://doi.org/10.5281/zenodo.7872602), distributed under
 CC BY 4.0.
 
-## Fit the models
+## Prepare the data
 
-The prepared data give each step’s length and turning angle, along with
-the direction to the nearest grassland cell from the start of the step.
-This makes the target available before the zebra moves.
+We start from the case/control table and vegetation raster in the
+[Bouderbala et al. archive, version
+2](https://doi.org/10.6084/m9.figshare.34077912.v2). This table already
+contains 6,893 observed steps and their archived controls; it is not a
+file of raw GPS fixes. The full preparation is in
+`data-raw/prepare-zebra.R` in the source repository.
+
+The script splits the archived table whenever the step counter jumps by
+anything other than zero or one. It retains stretches with at least 420
+rows, counting both observed and control rows, then selects the observed
+steps. A new segment begins when the archived stretch changes, the
+endpoint times are not 1,800 seconds apart, or the next origin differs
+from the preceding endpoint by more than 1e-8 km in either coordinate.
+This gives 6,377 steps in 28 segments.
+
+Lengths and turning angles are taken from the archive, in kilometres and
+radians. The map coordinates are already in kilometres; we subtract the
+first retained step origin from all starts and ends. `time` records
+endpoint time in seconds since the first retained endpoint. For each
+origin, we find the nearest cell centre coded as grassland in the
+vegetation raster. Its bearing is held fixed for the observed step and
+all alternatives, so the target is known before the zebra moves.
+Archived controls are not reused: this vignette uses exact
+normalisation, and the article’s matched experiment draws new common
+controls.
+
+This vignette uses all 6,377 prepared steps. The matched analysis in the
+article removes two singleton segments, leaving 6,375 steps in 26
+segments.
+[`prepare_ssf_steps()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/prepare_ssf_steps.md)
+checks and structures these already prepared steps.
+
+## Fit the models
 
 ``` r
 
@@ -39,25 +69,40 @@ print(result, step_scale = 1000, step_unit = "m")
 #>     The 95% confidence interval for the travelling state's target effect must
 #>     lie entirely above zero.
 #>   T_F_R (Travelling / Foraging / Resting) [Selected]
-#>
+#> 
 #> Fitted HMM-SSF
 #> 3 state(s) | 6,377 decoded steps | 28 segment(s)
-#> Step-length family: gamma | normalisation: exact | measure: area
-#> Log likelihood: 12088.31
-#> Converged: TRUE | positive Hessian: TRUE | scaled gradient: 9.91e-07
-#>
+#> Step-length family: gamma | normalisation: exact | measure: area 
+#> Log likelihood: 12088.31 
+#> Converged: TRUE | positive Hessian: TRUE | scaled gradient: 9.91e-07 
+#> 
 #> States (decoded steps)
 #>  State      Steps Share Mean step (m)
-#>  Travelling  805  12.6% 730.0
-#>  Foraging   2662  41.7% 172.0
-#>  Resting    2910  45.6%  36.7
-#>
+#>  Travelling  805  12.6% 730.0        
+#>  Foraging   2662  41.7% 172.0        
+#>  Resting    2910  45.6%  36.7        
+#> 
 #> Additional SSF covariates by state
 #>   No additional covariates in this model.
-#>
+#> 
 #> Mean steps describe the intrinsic kernel; hourly and lag effects are held at
 #> baseline.
 ```
+
+`density_measure = "area"` declares a density per unit area in the
+plane; `"step_angle"` would declare a joint density in length and
+turning angle. The kernel coefficients depend on this convention, so
+changing the argument alone does not convert a model.
+`convention = "area"` uses the same measure when checking the fitted
+states. `normalization = "exact"` integrates the compatible movement
+kernel analytically, without sampled control points.
+
+`time = "time"` names the observation time column.
+`expected_interval = 1800` checks the 30-minute spacing within each
+segment. `target` names the directional covariate defined from the step
+origin. `n_starts = 8` tries eight starting values per multi-state
+candidate, `short_iter` and `long_iter` limit the short searches and the
+final optimisation, and `seed` makes the search reproducible.
 
 With the default taxonomy, the function first tries habitat-directed
 travelling (HDT), foraging and resting. The travelling state must have
@@ -204,39 +249,39 @@ length_fit <- fit_guided_ssf(
 summary(length_fit)
 #> Candidate taxonomies in the order tried
 #>   length_regimes (Short / Intermediate / Long) [Selected]
-#>
+#> 
 #> Fitted HMM-SSF
 #> 3 state(s) | 6,377 decoded steps | 28 segment(s)
-#> Step-length family: weibull | normalisation: exact | measure: area
-#> Log likelihood: 12083.89
-#> Converged: TRUE | positive Hessian: TRUE | scaled gradient: 3.833e-13
-#>
+#> Step-length family: weibull | normalisation: exact | measure: area 
+#> Log likelihood: 12083.89 
+#> Converged: TRUE | positive Hessian: TRUE | scaled gradient: 3.833e-13 
+#> 
 #> States (decoded steps)
 #>  State        Steps Share Mean step (input units)
-#>  Short        2786  43.7% 0.03726
-#>  Intermediate 2732  42.8% 0.16370
-#>  Long          859  13.5% 0.68500
-#>
+#>  Short        2786  43.7% 0.03726                
+#>  Intermediate 2732  42.8% 0.16370                
+#>  Long          859  13.5% 0.68500                
+#> 
 #> Additional SSF covariates by state
 #>   Estimate [95% Wald CI]
-#>
+#> 
 #>   Short
 #>     Direction to target: 0.04444 [-0.01880, 0.1077]
-#>
+#> 
 #>   Intermediate
 #>     Direction to target: 0.1247 [0.05293, 0.1966]
-#>
+#> 
 #>   Long
 #>     Direction to target: 0.1400 [-0.03217, 0.3122]
-#>
+#> 
 #>   Effects condition on the other model terms.
 #>   CIs condition on the fitted model and labels; they do not account for their
 #>   selection.
 #>   Use ssf_state_contrasts() to compare coefficients between states.
-#>
+#> 
 #> Mean steps describe the intrinsic kernel; hourly and lag effects are held at
 #> baseline.
-#>
+#> 
 #> Baseline movement coefficients (estimate and standard error)
 #>         state       term estimate std_error
 #>         Short step_shape  0.98177  0.018046
@@ -248,7 +293,7 @@ summary(length_fit)
 #>          Long step_shape  1.57813  0.071365
 #>          Long step_scale  0.76300  0.033531
 #>          Long  cos_angle  2.31714  0.153591
-#>
+#> 
 #> Transition probabilities (rows are origin states)
 #>               Short Intermediate    Long
 #> Short        0.7954       0.1874 0.01721

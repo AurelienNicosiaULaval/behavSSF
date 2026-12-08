@@ -17,7 +17,7 @@ It cannot establish from numbers alone how a supplied target was chosen."><meta 
 
     <a class="navbar-brand me-2" href="../index.html">behavSSF</a>
 
-    <small class="nav-text text-info me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -116,11 +116,12 @@ jointly. Since <code>dx dy = r dr dtheta</code>, the two densities differ by the
 length <code>r</code>. They can describe the same spatial model when the kernel is
 converted consistently; changing this argument alone does not convert a model.</p>
 <p>This constructor uses observed steps without control points or proposal
-weights. The argument declares the measure for the exact likelihood and
-movement summaries. It does not choose a step-length distribution or change
-the observed lengths and angles. See <code><a href="prepare_ssf_data.html">prepare_ssf_data()</a></code> when controls and
-their sampling densities are supplied, and <code><a href="convert_movement_coefficients.html">convert_movement_coefficients()</a></code>
-for conversion of canonical movement coefficients between measures.</p>
+weights. The prepared steps store the measure so that <code><a href="fit_ssf.html">fit_ssf()</a></code> can use
+it in the exact likelihood and <code><a href="assess_taxonomy.html">assess_taxonomy()</a></code> can use it for movement
+summaries. Choose the step-length distribution separately in <code><a href="fit_ssf.html">fit_ssf()</a></code>.
+See <code><a href="prepare_ssf_data.html">prepare_ssf_data()</a></code> for input with controls and sampling densities, and
+<code><a href="convert_movement_coefficients.html">convert_movement_coefficients()</a></code> for conversion of canonical movement
+coefficients between measures.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

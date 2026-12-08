@@ -7,16 +7,45 @@ altitude and with the flight proxies from the study.
 
 ## GPS data
 
-Kuzco’s GPS fixes come from the flight dataset of [Keskin et
-al. (2024)](https://doi.org/10.5281/zenodo.12607008), distributed under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The
+Kuzco’s records come from `Vultur_gryphus.csv` in the flight dataset of
+[Keskin et al. (2024)](https://doi.org/10.5281/zenodo.12607008),
+distributed under [CC BY
+4.0](https://creativecommons.org/licenses/by/4.0/). The file contains
+31,569 archived rows for Kuzco across seven dates in 2018. The
 associated study distinguishes thermalling and gliding using path
-curvature and vertical speed. Our prepared subset contains 1,304 steps
-in 17 segments across seven dates. It uses measured fixes near a
-five-second clock, omits intervals whose endpoints have source ground
-speed below 3 m/s, splits gaps and retains segments with at least 12
-fitted steps. Coordinates are relative to a daily origin. [Keskin et
+curvature and vertical speed. [Keskin et
 al. (2025)](https://doi.org/10.1016/j.isci.2025.112090)
+
+The extraction is implemented in `data-raw/prepare-condor.R` in the
+source repository. Within each date, we sort the records by time and set
+a nominal five-second clock starting at zero. For each clock point, we
+take the nearest archived record only if it is within 0.15 seconds and
+both `to_impute` and `to_discard` are `"False"`. This retains 2,040
+measured fixes. We keep their recorded coordinates and do not
+interpolate new positions.
+
+An interval is valid when the fixes occupy consecutive clock points, its
+horizontal distance is finite and positive, and the source ground speed
+at both endpoints is at least 3 m/s. A step also needs a valid preceding
+interval to define its turn. Gaps and invalid intervals break segments;
+segments with fewer than 12 such steps are removed. The prepared file
+contains 1,304 steps in 17 segments across the same seven dates.
+
+The projected coordinates are retained as supplied, in metres.
+Horizontal lengths are calculated from them and converted to kilometres;
+turning angles are in radians. `seconds` is the nominal endpoint time
+within each date. `altitude_m` is the recorded endpoint elevation, and
+`vertical_m_s` is its change divided by the actual elapsed time. At each
+step midpoint, the nearest archived curvature and vertical-speed record
+gives a descriptive proxy: absolute curvature above 0.01 with ascent
+gives Thermalling proxy, and below 0.01 with descent gives Gliding
+proxy. Other cases are unlabelled. These proxies share movement
+information with the model and are not independent behavioural
+observations.
+
+The CSV loaded below already contains these prepared steps.
+[`prepare_ssf_steps()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/prepare_ssf_steps.md)
+checks their structure and five-second spacing before fitting.
 
 ``` r
 
@@ -67,29 +96,29 @@ result <- fit_guided_ssf(
 print(result)
 #> Candidate taxonomies in the order tried
 #>   flight_modes (Circling-like flight / Directed flight) [Selected]
-#>
+#> 
 #> Fitted HMM-SSF
 #> 2 state(s) | 1,304 decoded steps | 17 segment(s)
-#> Step-length family: gamma | normalisation: exact | measure: area
-#> Log likelihood: 5805.247
-#> Converged: TRUE | positive Hessian: TRUE | scaled gradient: 2.59e-07
-#>
+#> Step-length family: gamma | normalisation: exact | measure: area 
+#> Log likelihood: 5805.247 
+#> Converged: TRUE | positive Hessian: TRUE | scaled gradient: 2.59e-07 
+#> 
 #> States (decoded steps)
 #>  State                Steps Share Mean step (input units)
-#>  Circling-like flight 936   71.8% 0.0435
-#>  Directed flight      368   28.2% 0.0667
-#>
+#>  Circling-like flight 936   71.8% 0.0435                 
+#>  Directed flight      368   28.2% 0.0667                 
+#> 
 #> Additional SSF covariates by state
 #>   No additional covariates in this model.
-#>
+#> 
 #> Mean steps describe the intrinsic kernel; hourly and lag effects are held at
 #> baseline.
 result$history$flight_modes$assessment$checks
-#>           converged             hessian               score        valid_kernel
-#>                TRUE                TRUE                TRUE                TRUE
-#>          transition           occupancy         state_order     persistence_gap
-#>                TRUE                TRUE                TRUE                TRUE
-#> forward_persistence
+#>           converged             hessian               score        valid_kernel 
+#>                TRUE                TRUE                TRUE                TRUE 
+#>          transition           occupancy         state_order     persistence_gap 
+#>                TRUE                TRUE                TRUE                TRUE 
+#> forward_persistence 
 #>                TRUE
 ```
 
@@ -220,7 +249,7 @@ knitr::kable(agreement)
 aligned <- agreement["Circling-like flight", "Thermalling proxy"] +
   agreement["Directed flight", "Gliding proxy"]
 round(tapply(gps$vertical_m_s, gps$state, median), 2)
-#> Circling-like flight      Directed flight
+#> Circling-like flight      Directed flight 
 #>                  0.4                 -0.4
 ```
 
@@ -299,9 +328,14 @@ An ecologist can add any estimable covariate or interaction. For this
 bird, we have altitude measurements along the observed path, but no
 altitude for hypothetical control endpoints. We therefore use altitude
 at the start of a step, obtained from the preceding recorded endpoint
-within a segment. The first step of each segment is omitted, leaving
-1,287 steps. Altitude is centred at its median and expressed per 100
-metres.
+within a segment. The first step of each of the 17 segments is omitted
+because the prepared file does not contain its preceding endpoint
+altitude. This leaves 1,287 steps in the same 17 segments, without
+borrowing values across gaps. Altitude is centred at the median origin
+altitude, 266 m, and expressed per 100 metres. This additional
+preparation is in the supplied `extdata/condor-context.R` script; the
+full fitting run is in `data-raw/fit-condor-context.R` in the source
+repository.
 
 A direct altitude term would be identical for all alternatives at that
 step and cancel from the choice probability. Its interaction with
@@ -334,11 +368,11 @@ initialisation used in its preparation script.
 context <- readRDS(system.file("extdata", "condor-context-fit.rds",
   package = "behavSSF", mustWork = TRUE))
 context$context_assessment$checks
-#>           converged             hessian               score        valid_kernel
-#>                TRUE                TRUE                TRUE                TRUE
-#>          transition           occupancy         state_order     persistence_gap
-#>                TRUE                TRUE                TRUE                TRUE
-#> forward_persistence
+#>           converged             hessian               score        valid_kernel 
+#>                TRUE                TRUE                TRUE                TRUE 
+#>          transition           occupancy         state_order     persistence_gap 
+#>                TRUE                TRUE                TRUE                TRUE 
+#> forward_persistence 
 #>                TRUE
 ```
 
@@ -386,14 +420,15 @@ altitude-response intervals and one shared state
 legend.](condor-taxonomies_files/figure-html/context-overview-1.png)
 
 The bottom panel shows the change in the coefficient of `cos_angle` for
-each 100-metre increase in altitude at the start of the step. Altitude is
-centred at 266 metres. The stay probabilities in
-the top table describe transitions between states; the altitude intervals
-describe turning within a state.
+each 100-metre increase in altitude at the start of the step. Altitude
+is centred at 266 metres. The stay probabilities in the top table
+describe transitions between states; the altitude intervals describe
+turning within a state.
 
-In this fit, both within-state 95% intervals include zero. The direction of
-the altitude response remains uncertain in each state. The between-state
-contrast shown above also includes zero, leaving that difference unresolved.
+In this fit, both within-state 95% intervals include zero. The direction
+of the altitude response remains uncertain in each state. The
+between-state contrast shown above also includes zero, leaving that
+difference unresolved.
 
 The coefficient panels focus on the additional altitude effect. The
 baseline turning coefficient is already described by the movement views.

@@ -1,5 +1,36 @@
 # Changelog
 
+## behavSSF 0.2.0
+
+- First stable GitHub release for the software article. The installation
+  instructions and worked examples use the versioned source archive.
+- Includes multiple long runs in
+  [`fit_ssf()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/fit_ssf.md)
+  and
+  [`fit_guided_ssf()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/fit_guided_ssf.md),
+  the fitted density measure as the default in
+  [`assess_taxonomy()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/assess_taxonomy.md),
+  and the updated zebra state-count example with 100 proposed controls
+  per step.
+
+## behavSSF 0.1.0.9015
+
+- [`fit_ssf()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/fit_ssf.md)
+  and
+  [`fit_guided_ssf()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/fit_guided_ssf.md)
+  accept `n_long` to continue several of the best short runs. The
+  default continues one, and the start log shows which runs were
+  continued.
+
+- [`assess_taxonomy()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/assess_taxonomy.md)
+  now uses the fitted density measure by default. An explicit
+  `convention` must match that measure.
+
+- The zebra state-count example now proposes 100 controls per step. Its
+  saved fits, validation scores and ecological figures have been
+  recalculated on the common retained pool. The control budget remains
+  configurable.
+
 ## behavSSF 0.1.0.9014
 
 - The ecological overview combines the trajectory, movement densities

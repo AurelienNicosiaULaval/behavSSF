@@ -23,7 +23,7 @@ and compare independently polished fits with diagnose_ssf_restarts()."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">behavSSF</a>
 
-    <small class="nav-text text-info me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Unreleased version">0.1.0.9014</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -72,7 +72,7 @@ and compare independently polished fits with <code><a href="diagnose_ssf_restart
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">assess_taxonomy</span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  <span class="va">taxonomy</span>,</span>
-<span>  <span class="va">convention</span>,</span>
+<span>  convention <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  target <span class="op">=</span> <span class="st">"cos_diff_theta_to_target"</span>,</span>
 <span>  min_occupancy <span class="op">=</span> <span class="fl">0.05</span>,</span>
 <span>  persistence_bounds <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.95</span><span class="op">)</span>,</span>
@@ -98,7 +98,11 @@ specification created with <code><a href="ssf_taxonomy.html">ssf_taxonomy()</a><
 
 
 <dt id="arg-convention">convention<a class="anchor" aria-label="anchor" href="#arg-convention"></a></dt>
-<dd><p>Kernel convention passed to <code><a href="movement_metrics.html">movement_metrics()</a></code>.</p></dd>
+<dd><p>Optional reference measure for <code><a href="movement_metrics.html">movement_metrics()</a></code>.
+The default, <code>NULL</code>, uses the measure recorded in <code>fit</code> during data
+preparation. An explicit value must match the fitted measure. Fits without
+a declared measure must be refitted with <code>density_measure</code> set to
+<code>"area"</code> or <code>"step_angle"</code>.</p></dd>
 
 
 <dt id="arg-target">target<a class="anchor" aria-label="anchor" href="#arg-target"></a></dt>
