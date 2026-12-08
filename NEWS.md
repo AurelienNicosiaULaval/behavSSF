@@ -1,3 +1,11 @@
+# behavSSF 0.2.0
+
+* First stable GitHub release for the software article. The installation
+  instructions and worked examples use the versioned source archive.
+* Includes multiple long runs in `fit_ssf()` and `fit_guided_ssf()`,
+  the fitted density measure as the default in `assess_taxonomy()`, and
+  the updated zebra state-count example with 100 proposed controls per step.
+
 # behavSSF 0.1.0.9015
 
 * `fit_ssf()` and `fit_guided_ssf()` accept `n_long` to continue several of

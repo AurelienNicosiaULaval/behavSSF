@@ -1,17 +1,28 @@
 # behavSSF <a href="https://aureliennicosiaulaval.github.io/behavSSF/"><img src="man/figures/logo.svg" align="right" width="136" alt="behavSSF hex logo"></a>
 
-[![R package checks](https://github.com/AurelienNicosiaULaval/behavSSF/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/AurelienNicosiaULaval/behavSSF/actions/workflows/R-CMD-check.yaml) [![GitHub release](https://img.shields.io/github/v/release/AurelienNicosiaULaval/behavSSF?include_prereleases&sort=semver&label=GitHub&color=146475)](https://github.com/AurelienNicosiaULaval/behavSSF/releases) [![Documentation](https://img.shields.io/badge/docs-pkgdown-146475)](https://aureliennicosiaulaval.github.io/behavSSF/) [![GPL-3 licence](https://img.shields.io/badge/licence-GPL--3-526372)](LICENSE)
+[![R package checks](https://github.com/AurelienNicosiaULaval/behavSSF/actions/workflows/R-CMD-check.yaml/badge.svg?branch=main)](https://github.com/AurelienNicosiaULaval/behavSSF/actions/workflows/R-CMD-check.yaml) [![GitHub release](https://img.shields.io/github/v/release/AurelienNicosiaULaval/behavSSF?label=GitHub&color=146475)](https://github.com/AurelienNicosiaULaval/behavSSF/releases) [![Documentation](https://img.shields.io/badge/docs-pkgdown-146475)](https://aureliennicosiaulaval.github.io/behavSSF/) [![GPL-3 licence](https://img.shields.io/badge/licence-GPL--3-526372)](LICENSE)
 
 Fit hidden Markov step-selection models and map the inferred behavioural states on an animal's GPS track. Use the state-labelling rules from [Bouderbala, Nicosia and Fortin (2026)](https://doi.org/10.1371/journal.pone.0360547) or define your own, then check how the labels depend on the fitted model.
 
 ## Installation
 
+Use the [behavSSF 0.2.0 source archive](https://github.com/AurelienNicosiaULaval/behavSSF/releases/download/v0.2.0/behavSSF_0.2.0.tar.gz).
+Start a fresh R session before installing an update. If R was open during
+installation, restart it before loading behavSSF or running the examples.
+Installation from source requires an R-compatible C++ toolchain.
+
 ```r
-install.packages(c("remotes", "ggplot2", "patchwork", "ggcircular"))
-remotes::install_github("AurelienNicosiaULaval/behavSSF", ref = "v0.1.0.9015")
+archive <- tempfile(fileext = ".tar.gz")
+download.file(
+  "https://github.com/AurelienNicosiaULaval/behavSSF/releases/download/v0.2.0/behavSSF_0.2.0.tar.gz",
+  archive, mode = "wb"
+)
+install.packages(archive, repos = NULL, type = "source")
 ```
 
-Installation from source requires an R-compatible C++ toolchain. The [GitHub release](https://github.com/AurelienNicosiaULaval/behavSSF/releases/tag/v0.1.0.9015) also provides a source archive with the rendered vignettes.
+For the worked-example plots, install the optional graphics packages once
+with `install.packages(c("ggplot2", "patchwork", "ggcircular"))`.
+The [release page](https://github.com/AurelienNicosiaULaval/behavSSF/releases/tag/v0.2.0) provides the archive and release notes.
 
 ## Try it on the Hwange zebra
 

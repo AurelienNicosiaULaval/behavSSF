@@ -162,6 +162,8 @@ Each lag uses only past lengths within the same uninterrupted segment. The sum o
 
 The analysis script keeps each test segment’s starting hour, heading, position and length. Download the script and summary tables from the repository. The GPS archive is available from Movebank. [Analysis script](https://github.com/AurelienNicosiaULaval/behavSSF/blob/main/analysis/elephant-lag-window.R) · [Tables](https://github.com/AurelienNicosiaULaval/behavSSF/tree/main/vignettes/articles/elephant-results)
 
+The code below pins the historical package version used for this benchmark. See the [installation instructions](../index.html#installation) for the current release.
+
 ```{r reproduce, eval=FALSE, echo=TRUE}
 install.packages("remotes")
 remotes::install_github("AurelienNicosiaULaval/behavSSF", ref = "v0.1.0.9003")
