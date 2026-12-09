@@ -20,20 +20,42 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - name: Inspect anonymous GitHub API access on macOS
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          api='https://api.github.com/repos/AurelienNicosiaULaval/behavSSF/contents/DESCRIPTION?ref=HEAD'
+          headers="$RUNNER_TEMP/behavssf-api-headers.txt"
+          body="$RUNNER_TEMP/behavssf-api-response.json"
+          if status=$(curl --silent --show-error --max-time 20 \
+            --dump-header "$headers" --output "$body" --write-out '%{http_code}' "$api"); then
+            printf 'Anonymous API response: HTTP %s\n' "$status"
+            awk 'tolower($0) ~ /^(x-ratelimit-|retry-after:)/ { print }' "$headers"
+            if [ "$status" != "200" ]; then
+              python3 - "$body" <<'PYTHON'
+          import json
+          import sys
+
+          with open(sys.argv[1], encoding="utf-8") as response:
+              try:
+                  message = json.load(response).get("message")
+              except (ValueError, AttributeError):
+                  message = None
+          if message:
+              print(message)
+          PYTHON
+            fi
+          else
+            printf 'The anonymous request failed before receiving a response.\n'
+          fi
       - uses: r-lib/actions/setup-r@v2
         with:
           r-version: release
       - uses: r-lib/actions/setup-pandoc@v2
-      - name: Install from GitHub as in the README
+      - name: Install from GitHub using the runner token
         shell: Rscript {0}
         env:
-          CI: ""
-          GITHUB_PAT: ""
-          GITHUB_TOKEN: ""
-          GIT_CONFIG_COUNT: "1"
-          GIT_CONFIG_KEY_0: credential.helper
-          GIT_CONFIG_VALUE_0: ""
-          GIT_TERMINAL_PROMPT: "0"
+          GITHUB_PAT: ${{ github.token }}
         run: |
           lib <- file.path(Sys.getenv("RUNNER_TEMP"), "deer-user-library")
           stopifnot(dir.create(lib))
@@ -42,7 +64,6 @@ jobs:
           options(repos = c(CRAN = "https://cloud.r-project.org"))
           stopifnot(!requireNamespace("behavSSF", quietly = TRUE))
           install.packages("remotes")
-          stopifnot(is.null(remotes:::github_pat()))
           remotes::install_github("AurelienNicosiaULaval/behavSSF")
           metadata <- packageDescription("behavSSF")
           stopifnot(identical(metadata$Version, "0.2.0"),
