@@ -19,13 +19,12 @@ using your own rules, and compare simulated tracks with the GPS data.
 
 ## Installation
 
-Install the latest stable release from GitHub. If behavSSF is already
-loaded, restart R before updating. Installation requires a C++ toolchain
-for R.
+Install behavSSF from GitHub. If behavSSF is already loaded, restart R
+before updating. Installation requires a C++ toolchain for R.
 
 ```r
 install.packages("remotes") # Run once
-remotes::install_github("AurelienNicosiaULaval/behavSSF@*release")
+remotes::install_github("AurelienNicosiaULaval/behavSSF")
 ```
 
 For the worked-example plots, install the optional graphics packages once
