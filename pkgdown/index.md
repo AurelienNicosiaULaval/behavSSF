@@ -4,7 +4,7 @@ Fit hidden Markov step-selection models for animal movement. The package lets
 you check how starting values affect the fitted states, give those states names
 using your own rules, and compare simulated tracks with the GPS data.
 
-[Source code](https://github.com/AurelienNicosiaULaval/behavSSF) · [Download behavSSF 0.2.0](https://github.com/AurelienNicosiaULaval/behavSSF/releases/download/v0.2.0/behavSSF_0.2.0.tar.gz)
+[Source code](https://github.com/AurelienNicosiaULaval/behavSSF) · [Installation](#installation)
 
 ## Start with a worked example
 
@@ -19,23 +19,18 @@ using your own rules, and compare simulated tracks with the GPS data.
 
 ## Installation
 
-Use the [behavSSF 0.2.0 source archive](https://github.com/AurelienNicosiaULaval/behavSSF/releases/download/v0.2.0/behavSSF_0.2.0.tar.gz).
-Start a fresh R session before installing an update. If R was open during
-installation, restart it before loading behavSSF or running the examples.
-Installation from source requires an R-compatible C++ toolchain.
+Install the latest stable release from GitHub. If behavSSF is already
+loaded, restart R before updating. Installation requires a C++ toolchain
+for R.
 
 ```r
-archive <- tempfile(fileext = ".tar.gz")
-download.file(
-  "https://github.com/AurelienNicosiaULaval/behavSSF/releases/download/v0.2.0/behavSSF_0.2.0.tar.gz",
-  archive, mode = "wb"
-)
-install.packages(archive, repos = NULL, type = "source")
+install.packages("remotes") # Run once
+remotes::install_github("AurelienNicosiaULaval/behavSSF@*release")
 ```
 
 For the worked-example plots, install the optional graphics packages once
 with `install.packages(c("ggplot2", "patchwork", "ggcircular"))`.
-The [release page](https://github.com/AurelienNicosiaULaval/behavSSF/releases/tag/v0.2.0) provides the archive and release notes.
+The source archive for each version is available on the [releases page](https://github.com/AurelienNicosiaULaval/behavSSF/releases).
 
 The [reference workflow](articles/reference-workflow.html) introduces the published rules and the functions that implement them.
 

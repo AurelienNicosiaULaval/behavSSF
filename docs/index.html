@@ -66,7 +66,7 @@
 </h1>
 </div>
 <p>Fit hidden Markov step-selection models for animal movement. The package lets you check how starting values affect the fitted states, give those states names using your own rules, and compare simulated tracks with the GPS data.</p>
-<p><a href="https://github.com/AurelienNicosiaULaval/behavSSF" class="external-link">Source code</a> · <a href="https://github.com/AurelienNicosiaULaval/behavSSF/releases/download/v0.2.0/behavSSF_0.2.0.tar.gz" class="external-link">Download behavSSF 0.2.0</a></p>
+<p><a href="https://github.com/AurelienNicosiaULaval/behavSSF" class="external-link">Source code</a> · <a href="#installation">Installation</a></p>
 <div class="section level2">
 <h2 id="start-with-a-worked-example">Start with a worked example<a class="anchor" aria-label="anchor" href="#start-with-a-worked-example"></a>
 </h2>
@@ -84,15 +84,11 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>Use the <a href="https://github.com/AurelienNicosiaULaval/behavSSF/releases/download/v0.2.0/behavSSF_0.2.0.tar.gz" class="external-link">behavSSF 0.2.0 source archive</a>. Start a fresh R session before installing an update. If R was open during installation, restart it before loading behavSSF or running the examples. Installation from source requires an R-compatible C++ toolchain.</p>
+<p>Install the latest stable release from GitHub. If behavSSF is already loaded, restart R before updating. Installation requires a C++ toolchain for R.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">archive</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".tar.gz"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/download.file.html" class="external-link">download.file</a></span><span class="op">(</span></span>
-<span>  <span class="st">"https://github.com/AurelienNicosiaULaval/behavSSF/releases/download/v0.2.0/behavSSF_0.2.0.tar.gz"</span>,</span>
-<span>  <span class="va">archive</span>, mode <span class="op">=</span> <span class="st">"wb"</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="va">archive</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
-<p>For the worked-example plots, install the optional graphics packages once with <code>install.packages(c("ggplot2", "patchwork", "ggcircular"))</code>. The <a href="https://github.com/AurelienNicosiaULaval/behavSSF/releases/tag/v0.2.0" class="external-link">release page</a> provides the archive and release notes.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"remotes"</span><span class="op">)</span> <span class="co"># Run once</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu"><a href="https://remotes.r-lib.org/reference/install_github.html" class="external-link">install_github</a></span><span class="op">(</span><span class="st">"AurelienNicosiaULaval/behavSSF@*release"</span><span class="op">)</span></span></code></pre></div>
+<p>For the worked-example plots, install the optional graphics packages once with <code>install.packages(c("ggplot2", "patchwork", "ggcircular"))</code>. The source archive for each version is available on the <a href="https://github.com/AurelienNicosiaULaval/behavSSF/releases" class="external-link">releases page</a>.</p>
 <p>The <a href="articles/reference-workflow.html">reference workflow</a> introduces the published rules and the functions that implement them.</p>
 </div>
 <div class="section level2">
