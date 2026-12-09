@@ -1,0 +1,76 @@
+name: Install behavSSF and run the deer example
+
+on:
+  push:
+    branches: [check-deer-github-install]
+
+permissions:
+  contents: read
+
+jobs:
+  deer-after-install:
+    name: Deer on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+      - uses: r-lib/actions/setup-pandoc@v2
+      - name: Install from GitHub as in the README
+        shell: Rscript {0}
+        env:
+          CI: ""
+          GITHUB_PAT: ""
+          GITHUB_TOKEN: ""
+          GIT_CONFIG_COUNT: "1"
+          GIT_CONFIG_KEY_0: credential.helper
+          GIT_CONFIG_VALUE_0: ""
+          GIT_TERMINAL_PROMPT: "0"
+        run: |
+          lib <- file.path(Sys.getenv("RUNNER_TEMP"), "deer-user-library")
+          stopifnot(dir.create(lib))
+          lib <- normalizePath(lib, winslash = "/")
+          .libPaths(lib, include.site = FALSE)
+          options(repos = c(CRAN = "https://cloud.r-project.org"))
+          stopifnot(!requireNamespace("behavSSF", quietly = TRUE))
+          install.packages("remotes")
+          stopifnot(is.null(remotes:::github_pat()))
+          remotes::install_github("AurelienNicosiaULaval/behavSSF")
+          metadata <- packageDescription("behavSSF")
+          stopifnot(identical(metadata$Version, "0.2.0"),
+            identical(metadata$RemoteSha, "cba3ae444dbc17d1dc547f6b29b25bea6ea3563b"))
+          cat("R_LIBS_USER=", lib, "\n", sep = "",
+            file = Sys.getenv("GITHUB_ENV"), append = TRUE)
+          cat("Installed", metadata$Version, "from", metadata$RemoteSha, "\n")
+      - name: Run the primary deer example in a fresh session
+        shell: Rscript {0}
+        run: |
+          stopifnot(!"behavSSF" %in% loadedNamespaces())
+          library(behavSSF, lib.loc = Sys.getenv("R_LIBS_USER"))
+          stopifnot("n_long" %in% names(formals(fit_ssf)))
+          source(".github/scripts/fit-deer-primary.R")
+          stopifnot(
+            identical(as.integer(states$n_steps), c(501L, 258L)),
+            abs(as.numeric(logLik(fit)) - 59.6520099794) < 1e-6
+          )
+          print(table(fit$starts$phase))
+          print(sessionInfo())
+      - name: Run the deer vignette with its figures
+        shell: Rscript {0}
+        run: |
+          options(repos = c(CRAN = "https://cloud.r-project.org"))
+          install.packages(c("ggplot2", "patchwork", "knitr", "rmarkdown"))
+          rendered <- rmarkdown::render("vignettes/deer-restarts.Rmd",
+            output_dir = tempdir(), quiet = TRUE)
+          stopifnot(file.exists(rendered),
+            file.info(rendered)$size > 10000,
+            any(grepl("data:image/png;base64,", readLines(rendered), fixed = TRUE)))
+          cat("Deer vignette rendered with its embedded figures.\n")
