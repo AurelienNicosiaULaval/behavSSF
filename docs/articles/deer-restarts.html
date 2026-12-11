@@ -434,6 +434,94 @@ assess forest selection, we would also need to compare used endpoints
 with available ones.</p>
 </div>
 <div class="section level2">
+<h2 id="is-there-a-distinct-medium-step-state">Is there a distinct medium-step state?<a class="anchor" aria-label="anchor" href="#is-there-a-distinct-medium-step-state"></a>
+</h2>
+<p>Suppose we want to label the deer’s six-hour steps as short, medium
+or long. What would make those labels meaningful? Here we require the
+medium mean to exceed twice the short mean and the long mean to exceed
+twice the medium mean. We fit three states to the same 759 steps. As in
+the primary deer fit in the article, we run 100 short fits and continue
+the best four.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">short_medium_long</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssf_taxonomy.html">ssf_taxonomy</a></span><span class="op">(</span></span>
+<span>  <span class="st">"short_medium_long"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Short steps"</span>, <span class="st">"Medium steps"</span>, <span class="st">"Long steps"</span><span class="op">)</span>,</span>
+<span>  formula <span class="op">=</span> <span class="op">~</span> <span class="va">step</span> <span class="op">+</span> <span class="va">log_step</span> <span class="op">+</span> <span class="va">cos_angle</span>,</span>
+<span>  order_by <span class="op">=</span> <span class="st">"mean_step"</span>,</span>
+<span>  rules <span class="op">=</span> <span class="kw">function</span><span class="op">(</span><span class="va">s</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">mu</span> <span class="op">&lt;-</span> <span class="va">s</span><span class="op">$</span><span class="va">metrics</span><span class="op">[</span>, <span class="st">"mean_step"</span>, drop <span class="op">=</span> <span class="cn">FALSE</span><span class="op">]</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>medium_vs_short <span class="op">=</span> <span class="va">mu</span><span class="op">[</span><span class="st">"Medium steps"</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">mu</span><span class="op">[</span><span class="st">"Short steps"</span>, <span class="fl">1</span><span class="op">]</span>,</span>
+<span>      long_vs_medium <span class="op">=</span> <span class="va">mu</span><span class="op">[</span><span class="st">"Long steps"</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">2</span> <span class="op">*</span> <span class="va">mu</span><span class="op">[</span><span class="st">"Medium steps"</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fit_ssf.html">fit_ssf</a></span><span class="op">(</span><span class="va">steps</span>, formula <span class="op">=</span> <span class="va">short_medium_long</span><span class="op">$</span><span class="va">formula</span>,</span>
+<span>  n_states <span class="op">=</span> <span class="fl">3L</span>, normalization <span class="op">=</span> <span class="st">"exact"</span>, n_starts <span class="op">=</span> <span class="fl">100L</span>, n_long <span class="op">=</span> <span class="fl">4L</span>,</span>
+<span>  short_iter <span class="op">=</span> <span class="fl">100L</span>, long_iter <span class="op">=</span> <span class="fl">900L</span>, seed <span class="op">=</span> <span class="fl">60200L</span><span class="op">)</span></span>
+<span><span class="va">assessment3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assess_taxonomy.html">assess_taxonomy</a></span><span class="op">(</span><span class="va">fit3</span>, <span class="va">short_medium_long</span><span class="op">)</span></span>
+<span><span class="va">assessment3</span></span></code></pre></div>
+<pre><code><span><span class="co">## Taxonomy: short_medium_long | rejected </span></span>
+<span><span class="co">## Labels: Short steps, Medium steps, Long steps </span></span>
+<span><span class="co">## Checks passed: 7 of 9 </span></span>
+<span><span class="co">## Failed: transition, long_vs_medium</span></span></code></pre>
+<p>To see why the two checks fail, read the fitted means and the
+diagonal of the transition matrix in label order. Each diagonal entry is
+the probability of staying in that state at the next six-hour step.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">labels3</span> <span class="op">&lt;-</span> <span class="va">short_medium_long</span><span class="op">$</span><span class="va">labels</span></span>
+<span><span class="va">mean_m</span> <span class="op">&lt;-</span> <span class="fl">1000</span> <span class="op">*</span> <span class="va">assessment3</span><span class="op">$</span><span class="va">context</span><span class="op">$</span><span class="va">metrics</span><span class="op">[</span><span class="va">labels3</span>, <span class="st">"mean_step"</span><span class="op">]</span></span>
+<span><span class="va">stay</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="va">assessment3</span><span class="op">$</span><span class="va">context</span><span class="op">$</span><span class="va">transition</span><span class="op">)</span><span class="op">[</span><span class="va">labels3</span><span class="op">]</span></span>
+<span><span class="va">ratio</span> <span class="op">&lt;-</span> <span class="va">mean_m</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">mean_m</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  State <span class="op">=</span> <span class="va">labels3</span>,</span>
+<span>  `Fitted mean (m)` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">mean_m</span><span class="op">)</span>,</span>
+<span>  `Ratio to previous mean` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">""</span>, <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f"</span>, <span class="va">ratio</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  `Stay in this state` <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sprintf.html" class="external-link">sprintf</a></span><span class="op">(</span><span class="st">"%.2f%%"</span>, <span class="fl">100</span> <span class="op">*</span> <span class="va">stay</span><span class="op">)</span>,</span>
+<span>  check.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<colgroup>
+<col width="18%">
+<col width="22%">
+<col width="32%">
+<col width="26%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">State</th>
+<th align="right">Fitted mean (m)</th>
+<th align="left">Ratio to previous mean</th>
+<th align="left">Stay in this state</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Short steps</td>
+<td align="right">110</td>
+<td align="left"></td>
+<td align="left">69.74%</td>
+</tr>
+<tr class="even">
+<td align="left">Medium steps</td>
+<td align="right">718</td>
+<td align="left">6.55</td>
+<td align="left">10.43%</td>
+</tr>
+<tr class="odd">
+<td align="left">Long steps</td>
+<td align="right">811</td>
+<td align="left">1.13</td>
+<td align="left">4.66%</td>
+</tr>
+</tbody>
+</table>
+<p>The medium mean is 6.55 times the short mean, so the first length
+rule passes. The long mean is only 1.13 times the medium mean, below the
+required factor of two (<code>long_vs_medium</code>). The default
+<code>transition</code> check requires each stay probability to lie
+strictly between 5% and 95%. For long steps it is 4.66%.</p>
+<p>The model converged, but its three fitted states do not meet this
+definition of short, medium and long. We therefore keep the short and
+long labels for this deer.</p>
+</div>
+<div class="section level2">
 <h2 id="starting-values-used-for-the-deer">Starting values used for the deer<a class="anchor" aria-label="anchor" href="#starting-values-used-for-the-deer"></a>
 </h2>
 <p>We used 48 starts from the package’s default initialisation at two
@@ -442,7 +530,7 @@ transition values, and 40 near each of two earlier fits. A and B here
 refer to the centres of those last two sets of starting values. The
 likelihood determines the final solution numbers. This code creates the
 list passed to <code>starts</code> above.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">anchors</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>A <span class="op">=</span> <span class="fl">9871L</span>, B <span class="op">=</span> <span class="fl">1729L</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">seed</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/fit_ssf.html">fit_ssf</a></span><span class="op">(</span><span class="va">steps</span>, n_starts <span class="op">=</span> <span class="fl">8</span>, short_iter <span class="op">=</span> <span class="fl">100</span>, long_iter <span class="op">=</span> <span class="fl">900</span>,</span>
 <span>    seed <span class="op">=</span> <span class="va">seed</span>, normalization <span class="op">=</span> <span class="st">"exact"</span><span class="op">)</span></span>
@@ -494,7 +582,7 @@ e.V., distributed with <a href="https://cran.r-project.org/package=amt" class="e
 Rejected starts stay in the log. By default, their full fitted models
 are not retained. If you want to try a different interpretation
 afterwards, ask to keep them:</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/diagnose_ssf_restarts.html">diagnose_ssf_restarts</a></span><span class="op">(</span><span class="va">steps</span>, <span class="va">short_long</span>, n_starts <span class="op">=</span> <span class="fl">30L</span>,</span>
 <span>  seed <span class="op">=</span> <span class="fl">60200L</span>, keep_rejected <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">rejected</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">restarts</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"rejected"</span><span class="op">)</span></span>

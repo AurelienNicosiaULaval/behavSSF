@@ -329,6 +329,75 @@ changes little. These proportions describe the observed endpoints. To
 assess forest selection, we would also need to compare used endpoints
 with available ones.
 
+## Is there a distinct medium-step state?
+
+Suppose we want to label the deer’s six-hour steps as short, medium or
+long. What would make those labels meaningful? Here we require the
+medium mean to exceed twice the short mean and the long mean to exceed
+twice the medium mean. We fit three states to the same 759 steps. As in
+the primary deer fit in the article, we run 100 short fits and continue
+the best four.
+
+``` r
+
+short_medium_long <- ssf_taxonomy(
+  "short_medium_long", c("Short steps", "Medium steps", "Long steps"),
+  formula = ~ step + log_step + cos_angle,
+  order_by = "mean_step",
+  rules = function(s) {
+    mu <- s$metrics[, "mean_step", drop = FALSE]
+    c(medium_vs_short = mu["Medium steps", 1] > 2 * mu["Short steps", 1],
+      long_vs_medium = mu["Long steps", 1] > 2 * mu["Medium steps", 1])
+  }
+)
+fit3 <- fit_ssf(steps, formula = short_medium_long$formula,
+  n_states = 3L, normalization = "exact", n_starts = 100L, n_long = 4L,
+  short_iter = 100L, long_iter = 900L, seed = 60200L)
+assessment3 <- assess_taxonomy(fit3, short_medium_long)
+assessment3
+```
+
+    ## Taxonomy: short_medium_long | rejected
+    ## Labels: Short steps, Medium steps, Long steps
+    ## Checks passed: 7 of 9
+    ## Failed: transition, long_vs_medium
+
+To see why the two checks fail, read the fitted means and the diagonal
+of the transition matrix in label order. Each diagonal entry is the
+probability of staying in that state at the next six-hour step.
+
+``` r
+
+labels3 <- short_medium_long$labels
+mean_m <- 1000 * assessment3$context$metrics[labels3, "mean_step"]
+stay <- diag(assessment3$context$transition)[labels3]
+ratio <- mean_m[-1] / head(mean_m, -1)
+
+knitr::kable(data.frame(
+  State = labels3,
+  `Fitted mean (m)` = round(mean_m),
+  `Ratio to previous mean` = c("", sprintf("%.2f", ratio)),
+  `Stay in this state` = sprintf("%.2f%%", 100 * stay),
+  check.names = FALSE
+), row.names = FALSE)
+```
+
+| State        | Fitted mean (m) | Ratio to previous mean | Stay in this state |
+|:-------------|----------------:|:-----------------------|:-------------------|
+| Short steps  |             110 |                        | 69.74%             |
+| Medium steps |             718 | 6.55                   | 10.43%             |
+| Long steps   |             811 | 1.13                   | 4.66%              |
+
+The medium mean is 6.55 times the short mean, so the first length rule
+passes. The long mean is only 1.13 times the medium mean, below the
+required factor of two (`long_vs_medium`). The default `transition`
+check requires each stay probability to lie strictly between 5% and 95%.
+For long steps it is 4.66%.
+
+The model converged, but its three fitted states do not meet this
+definition of short, medium and long. We therefore keep the short and
+long labels for this deer.
+
 ## Starting values used for the deer
 
 We used 48 starts from the package’s default initialisation at two
