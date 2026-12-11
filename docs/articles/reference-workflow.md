@@ -16,6 +16,8 @@ recursion.
 
 ``` r
 
+library(behavSSF)
+
 transition <- matrix(c(.8, .2, .35, .65), 2, byrow = TRUE)
 emissions <- matrix(c(.2, .8, .9, .1, .3, .7), 3, byrow = TRUE)
 decode_states(log(emissions), transition, initial = c(.4, .6))

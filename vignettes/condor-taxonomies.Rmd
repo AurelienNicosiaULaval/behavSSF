@@ -21,16 +21,20 @@ The projected coordinates are retained as supplied, in metres. Horizontal length
 
 The CSV loaded below already contains these prepared steps. `prepare_ssf_steps()` checks their structure and five-second spacing before fitting.
 
-```{r setup, message=FALSE, warning=FALSE}
-library(behavSSF)
-library(ggplot2)
-theme_set(theme_ssf())
-knitr::opts_chunk$set(dev.args = list(bg = "white"))
-library(patchwork)
-library(stats)
-
+```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center",
                       fig.retina = 2, fig.width = 10.4, dev.args = list(bg = "white"))
+```
+
+```{r packages, message=FALSE, warning=FALSE}
+library(behavSSF)
+library(ggplot2)
+library(patchwork)
+library(stats)
+ggplot2::theme_set(behavSSF::theme_ssf())
+```
+
+```{r prepare}
 path <- system.file("extdata", "condor-flight-steps.csv", package = "behavSSF",
                     mustWork = TRUE)
 gps <- utils::read.csv(path)

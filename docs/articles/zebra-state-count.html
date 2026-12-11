@@ -86,7 +86,16 @@ better? A good predictive score does not settle the ecological
 interpretation.</p>
 <p>The figures below use a saved run shipped with the package. The code
 to refit it is shown explicitly. Rendering this vignette reads the saved
-fits rather than repeating the full optimisation.</p>
+fits rather than repeating the full optimisation. To draw the figures
+from that run, start here.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://aureliennicosiaulaval.github.io/behavSSF/">behavSSF</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://patchwork.data-imaginist.com" class="external-link">patchwork</a></span><span class="op">)</span></span>
+<span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/get_theme.html" class="external-link">theme_set</a></span><span class="op">(</span><span class="fu">behavSSF</span><span class="fu">::</span><span class="fu"><a href="../reference/theme_ssf.html">theme_ssf</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"zebra-state-comparison.rds"</span>,</span>
+<span>  package <span class="op">=</span> <span class="st">"behavSSF"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The comparison fits 32 candidate and split combinations, each with
 the restart budget shown below. Runtime depends on the machine and
 optimisation outcomes.</p>
@@ -105,11 +114,11 @@ the same factor. That factor cancels from the conditional choice
 probabilities used here. We do not use these proportional weights to
 report an absolute physical normaliser. The nearest grassland target is
 fixed at the beginning of each step.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://aureliennicosiaulaval.github.io/behavSSF/">behavSSF</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"zebra-state-comparison.R"</span>,</span>
-<span>  package <span class="op">=</span> <span class="st">"behavSSF"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">choices</span> <span class="op">&lt;-</span> <span class="fu">zebra_state_data</span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">660301L</span>, n_controls <span class="op">=</span> <span class="fl">100L</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"zebra-state-comparison.R"</span>,</span>
+<span>  package <span class="op">=</span> <span class="st">"behavSSF"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">choices</span> <span class="op">&lt;-</span> <span class="fu">zebra_state_data</span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">660301L</span>, n_controls <span class="op">=</span> <span class="fl">100L</span><span class="op">)</span></span>
 <span><span class="va">blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssf_blocks.html">ssf_blocks</a></span><span class="op">(</span><span class="va">choices</span>, n_blocks <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span></span></code></pre></div>
 <div class="section level3">
 <h3 id="set-the-control-budget">Set the control budget<a class="anchor" aria-label="anchor" href="#set-the-control-budget"></a>
@@ -125,7 +134,7 @@ rows to store and evaluate at every fit.</p>
 <p>The following table checks how many controls remain with three
 budgets. It only reconstructs choice sets; it does not refit models or
 establish that their labels and predictive comparisons are stable.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">control_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">50L</span>, <span class="fl">100L</span>, <span class="fl">200L</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">J</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">choices_J</span> <span class="op">&lt;-</span> <span class="fu">zebra_state_data</span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">660301L</span>, n_controls <span class="op">=</span> <span class="va">J</span><span class="op">)</span></span>
 <span>  <span class="va">retained</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">choices_J</span><span class="op">$</span><span class="va">stratum</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1L</span></span>
@@ -184,7 +193,7 @@ here.</caption>
 <p>To use 200 controls in a new comparison, replace the preparation call
 above with the following, then run <code><a href="../reference/compare_ssf_states.html">compare_ssf_states()</a></code>
 below on these choices:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">choices</span> <span class="op">&lt;-</span> <span class="fu">zebra_state_data</span><span class="op">(</span>seed <span class="op">=</span> <span class="fl">660301L</span>, n_controls <span class="op">=</span> <span class="fl">200L</span><span class="op">)</span></span>
 <span><span class="va">blocks</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssf_blocks.html">ssf_blocks</a></span><span class="op">(</span><span class="va">choices</span>, n_blocks <span class="op">=</span> <span class="fl">3L</span><span class="op">)</span></span></code></pre></div>
 <p>Changing the budget generates a new pool. Even with the same seed,
@@ -245,7 +254,7 @@ follow increasing intrinsic mean step length. For two or more states, we
 require the largest mean to exceed twice the smallest. That factor is
 our definition of a useful length contrast, not a behavioural threshold
 learned by the package.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">selection</span> <span class="op">&lt;-</span> <span class="op">~</span> <span class="va">cos_angle</span> <span class="op">+</span> <span class="va">cos_diff_theta_to_target</span> <span class="op">+</span> <span class="va">habitat</span></span>
 <span></span>
 <span><span class="va">length_taxonomy</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">labels</span><span class="op">)</span> <span class="op">{</span></span>
@@ -283,7 +292,7 @@ separately. It therefore does not include <code>step</code> or
 <div class="section level2">
 <h2 id="fit-all-candidates-and-reserve-each-block-in-turn">Fit all candidates and reserve each block in turn<a class="anchor" aria-label="anchor" href="#fit-all-candidates-and-reserve-each-block-in-turn"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_ssf_states.html">compare_ssf_states</a></span><span class="op">(</span></span>
 <span>  <span class="va">choices</span>, <span class="va">taxonomies</span>, blocks <span class="op">=</span> <span class="va">blocks</span>,</span>
 <span>  step_families <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gamma"</span>, <span class="st">"weibull"</span><span class="op">)</span>,</span>
@@ -402,7 +411,7 @@ proportion of correct behavioural labels. Larger scores predict the
 reserved endpoints better. The pooled score weights every step equally
 and requires all three blocks. <code>comparison$starts</code> retains
 every attempt and its failure reason.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">comparison</span>, reference <span class="op">=</span> <span class="st">"gamma::length_2"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>length_1 <span class="op">=</span> <span class="st">"#82949d"</span>, length_2 <span class="op">=</span> <span class="st">"#193541"</span>,</span>
 <span>    length_3 <span class="op">=</span> <span class="st">"#147b80"</span>, length_4 <span class="op">=</span> <span class="st">"#be6d3d"</span><span class="op">)</span>,</span>
@@ -425,7 +434,7 @@ requires at least 319 of these 6,375 steps. The Weibull fit passes all
 default taxonomy checks, with 470 steps (7.4%) in its rarest state.
 These checks describe our chosen requirements, not the existence of a
 fourth biological state.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">occupancy_policy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gamma"</span>, <span class="st">"weibull"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">family</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="va">comparison</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">family</span>, <span class="st">"::length_4"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">.04</span>, <span class="fl">.05</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">threshold</span><span class="op">)</span> <span class="op">{</span></span>
@@ -564,7 +573,7 @@ label is mapped to the two-state label with which it shares the most
 steps. Several new states may share the same parent. This mapping
 describes these fitted sequences; it does not validate the labels
 against behaviour in the field.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">changes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_ssf_state_labels.html">compare_ssf_state_labels</a></span><span class="op">(</span><span class="va">comparison</span>,</span>
 <span>  from <span class="op">=</span> <span class="st">"gamma::length_2"</span>, to <span class="op">=</span> <span class="st">"gamma::length_3"</span>, threshold <span class="op">=</span> <span class="fl">.70</span><span class="op">)</span></span>
 <span><span class="va">changes</span><span class="op">$</span><span class="va">crosswalk</span></span>
@@ -579,7 +588,7 @@ against behaviour in the field.</p>
 Separately, 1417 steps have a largest smoothed probability below 0.70 in
 the three-state fit. This threshold helps read the map; it is not a
 calibrated probability of classification error.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">changes</span><span class="op">$</span><span class="va">steps</span></span>
 <span><span class="co"># Use the 96-step window from the state-count analysis. It was chosen to</span></span>
 <span><span class="co"># show changes while including all three states, not as a representative sample.</span></span>
@@ -626,7 +635,7 @@ requirement. Grassland is the reference level, so the coefficient row is
 <code>habitatwoodland</code>. The rule requires the upper end of its
 usual two-sided 95% Wald interval to lie below zero in the long
 state.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">length_and_woodland</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssf_taxonomy.html">ssf_taxonomy</a></span><span class="op">(</span></span>
 <span>  <span class="st">"length_and_woodland"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Short"</span>, <span class="st">"Intermediate"</span>, <span class="st">"Long"</span><span class="op">)</span>,</span>
 <span>  formula <span class="op">=</span> <span class="va">selection</span>, order_by <span class="op">=</span> <span class="st">"mean_step"</span>,</span>
@@ -691,7 +700,7 @@ version 2</a>.</p>
 <p>The rule context contains joint covariance and a table identifying
 each coefficient by its state label and term. This comparison uses the
 covariance between the two persistence coefficients:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="va">comparison</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="st">"gamma::length_3"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assess_taxonomy.html">assess_taxonomy</a></span><span class="op">(</span><span class="va">fit3</span>, <span class="va">taxonomies</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span>, <span class="st">"area"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ssf_contrast.html">ssf_contrast</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">context</span>, <span class="st">"cos_angle"</span>, from <span class="op">=</span> <span class="st">"Short"</span>, to <span class="op">=</span> <span class="st">"Intermediate"</span><span class="op">)</span></span>
@@ -717,7 +726,7 @@ directional persistence, supported by a coefficient contrast.</p>
 illustrates how to write ecological requirements; it is not an
 independent test of these behaviours. The factor <code>habitat</code>
 refers to the endpoint. Grassland is its reference level.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"zebra-ecological-taxonomy.R"</span>,</span>
 <span>  package <span class="op">=</span> <span class="st">"behavSSF"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">zebra_ecological_taxonomy</span></span>
@@ -742,7 +751,7 @@ refers to the endpoint. Grassland is its reference level.</p>
 <span><span class="co">#&gt;                   habitats, travel)$upper &lt; 0))</span></span>
 <span><span class="co">#&gt;         })</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ecology</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assess_taxonomy.html">assess_taxonomy</a></span><span class="op">(</span><span class="va">fit3</span>, <span class="fu">zebra_ecological_taxonomy</span><span class="op">(</span><span class="op">)</span>, convention <span class="op">=</span> <span class="st">"area"</span><span class="op">)</span></span>
 <span><span class="va">ecology</span><span class="op">$</span><span class="va">checks</span></span>
 <span><span class="co">#&gt;                  converged                    hessian </span></span>
@@ -757,7 +766,7 @@ refers to the endpoint. Grassland is its reference level.</p>
 <span><span class="co">#&gt;                       TRUE                       TRUE </span></span>
 <span><span class="co">#&gt; travel_grassland_selection </span></span>
 <span><span class="co">#&gt;                       TRUE</span></span></code></pre></div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Local movement"</span> <span class="op">=</span> <span class="st">"#784B8B"</span>,</span>
 <span>  <span class="st">"Grassland movement"</span> <span class="op">=</span> <span class="st">"#B6501C"</span>, <span class="st">"Persistent grassland travel"</span> <span class="op">=</span> <span class="st">"#166484"</span><span class="op">)</span></span>
 <span><span class="va">effect_terms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cos_diff_theta_to_target"</span>,</span>
@@ -775,7 +784,7 @@ intervals include zero. We therefore describe grassland selection,
 rather than habitat-directed travelling. Selection of an endpoint
 habitat and orientation towards a target fixed at the start of a step
 are different quantities.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_ssf_states.html">plot_ssf_states</a></span><span class="op">(</span><span class="va">fit3</span>, assessment <span class="op">=</span> <span class="va">ecology</span>, step_scale <span class="op">=</span> <span class="fl">1000</span>, step_unit <span class="op">=</span> <span class="st">"m"</span>,</span>
 <span>  coord_unit <span class="op">=</span> <span class="st">"km"</span>, segment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">fit3</span><span class="op">$</span><span class="va">observations</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  step_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">96</span><span class="op">)</span>, terms <span class="op">=</span> <span class="va">effect_terms</span>, term_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">effect_names</span>, <span class="va">effect_terms</span><span class="op">)</span>,</span>
@@ -789,7 +798,7 @@ taller page.</p>
 <p>The console gives the same covariate estimates and intervals, grouped
 by state. Reference habitats are supplied in the labels below; the
 package does not guess factor coding from coefficient names.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit3</span>, assessment <span class="op">=</span> <span class="va">ecology</span>, term_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">effect_names</span>, <span class="va">effect_terms</span><span class="op">)</span>,</span>
 <span>  step_scale <span class="op">=</span> <span class="fl">1000</span>, step_unit <span class="op">=</span> <span class="st">"m"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Fitted HMM-SSF</span></span>
@@ -854,7 +863,7 @@ your rules.</p>
 set cannot have its own conditional selection effect. It can interact
 with a movement or endpoint term. The <a href="condor-taxonomies.html">condor example</a> uses altitude known at
 the start of a step to modify turning persistence.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ssf_state_contrasts.html">ssf_state_contrasts</a></span><span class="op">(</span><span class="va">fit3</span>, terms <span class="op">=</span> <span class="st">"habitatwoodland"</span>, assessment <span class="op">=</span> <span class="va">ecology</span><span class="op">)</span></span>
 <span><span class="co">#&gt;              term                        from                          to</span></span>
 <span><span class="co">#&gt; 1 habitatwoodland              Local movement Persistent grassland travel</span></span>

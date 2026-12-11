@@ -44,15 +44,11 @@ checks and structures them for fitting.
 
 library(behavSSF)
 library(ggplot2)
+library(patchwork)
+ggplot2::theme_set(behavSSF::theme_ssf())
 ```
 
-    ## Warning: package 'ggplot2' was built under R version 4.5.2
-
 ``` r
-
-theme_set(theme_ssf())
-knitr::opts_chunk$set(dev.args = list(bg = "white"))
-library(patchwork)
 
 gps <- readRDS(system.file("extdata", "deer-restart-steps.rds",
   package = "behavSSF", mustWork = TRUE))

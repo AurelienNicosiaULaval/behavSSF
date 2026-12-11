@@ -57,9 +57,14 @@ article removes two singleton segments, leaving 6,375 steps in 26 segments.
 
 ## Fit the models
 
-```{r fit}
+```{r packages, message=FALSE, warning=FALSE}
 library(behavSSF)
+library(ggplot2)
+library(patchwork)
+ggplot2::theme_set(behavSSF::theme_ssf())
+```
 
+```{r fit}
 zebra <- readRDS(system.file("extdata", "hwange-zebra-steps.rds",
                             package = "behavSSF"))
 steps <- prepare_ssf_steps(zebra, density_measure = "area",
@@ -130,10 +135,6 @@ This map shows the first 48 hours of the longest segment. The open circle
 marks where the excerpt starts.
 
 ```{r track, fig.width=7, fig.height=4.8, fig.alt="Map of 48 hours of the Hwange zebra track coloured by inferred state. An open circle marks the start."}
-library(ggplot2)
-theme_set(theme_ssf())
-knitr::opts_chunk$set(dev.args = list(bg = "white"))
-
 longest <- names(which.max(table(zebra$ID)))
 plot(result, type = "track", segment = longest, step_range = c(1, 96)) +
   labs(title = "48 hours on the zebra's track",
@@ -157,7 +158,6 @@ additional covariates, so the overview omits a coefficient panel. The map uses t
 excerpt; the table and distributions use all 6,377 observed steps.
 
 ```{r ecological-overview, fig.width=12, fig.height=7.5, fig.alt="Ecological overview combining state counts, the zebra trajectory, step-length and turning distributions with consistent state colours."}
-library(patchwork)
 plot(result, type = "states", step_scale = 1000, step_unit = "m",
      coord_unit = "km", segment = longest, step_range = c(1, 96))
 ```

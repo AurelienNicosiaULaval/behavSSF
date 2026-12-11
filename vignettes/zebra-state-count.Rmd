@@ -15,16 +15,7 @@ table { display: block; max-width: 100%; overflow-x: auto; }
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center",
-  out.width = "100%", dpi = 160)
-library(behavSSF)
-library(ggplot2)
-theme_set(theme_ssf())
-knitr::opts_chunk$set(dev.args = list(bg = "white"))
-library(patchwork)
-source(system.file("extdata", "zebra-state-comparison.R", package = "behavSSF", mustWork = TRUE))
-comparison <- readRDS(system.file("extdata", "zebra-state-comparison.rds",
-  package = "behavSSF", mustWork = TRUE))
-theme_set(theme_ssf())
+  out.width = "100%", dpi = 160, dev.args = list(bg = "white"))
 ```
 
 Does a third state tell us more about the zebra's movement? We compare one
@@ -39,7 +30,17 @@ A good predictive score does not settle the ecological interpretation.
 
 The figures below use a saved run shipped with the package. The code to
 refit it is shown explicitly. Rendering this vignette reads the saved fits
-rather than repeating the full optimisation.
+rather than repeating the full optimisation. To draw the figures from that run, start here.
+
+```{r saved-comparison, message=FALSE, warning=FALSE}
+library(behavSSF)
+library(ggplot2)
+library(patchwork)
+ggplot2::theme_set(behavSSF::theme_ssf())
+
+comparison <- readRDS(system.file("extdata", "zebra-state-comparison.rds",
+  package = "behavSSF", mustWork = TRUE))
+```
 
 The comparison fits 32 candidate and split combinations, each with the
 restart budget shown below. Runtime depends on the machine and optimisation
@@ -59,10 +60,12 @@ choice probabilities used here. We do not use these proportional weights
 to report an absolute physical normaliser.
 The nearest grassland target is fixed at the beginning of each step.
 
-```{r prepare, eval=FALSE}
-library(behavSSF)
+```{r load-helper}
 source(system.file("extdata", "zebra-state-comparison.R",
   package = "behavSSF", mustWork = TRUE))
+```
+
+```{r prepare, eval=FALSE}
 choices <- zebra_state_data(seed = 660301L, n_controls = 100L)
 blocks <- ssf_blocks(choices, n_blocks = 3L)
 ```

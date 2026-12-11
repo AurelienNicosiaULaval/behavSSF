@@ -52,6 +52,12 @@ checks and structures these already prepared steps.
 ``` r
 
 library(behavSSF)
+library(ggplot2)
+library(patchwork)
+ggplot2::theme_set(behavSSF::theme_ssf())
+```
+
+``` r
 
 zebra <- readRDS(system.file("extdata", "hwange-zebra-steps.rds",
                             package = "behavSSF"))
@@ -158,11 +164,6 @@ circle marks where the excerpt starts.
 
 ``` r
 
-library(ggplot2)
-#> Warning: package 'ggplot2' was built under R version 4.5.2
-theme_set(theme_ssf())
-knitr::opts_chunk$set(dev.args = list(bg = "white"))
-
 longest <- names(which.max(table(zebra$ID)))
 plot(result, type = "track", segment = longest, step_range = c(1, 96)) +
   labs(title = "48 hours on the zebra's track",
@@ -196,7 +197,6 @@ map uses the same 48-hour excerpt; the table and distributions use all
 
 ``` r
 
-library(patchwork)
 plot(result, type = "states", step_scale = 1000, step_unit = "m",
      coord_unit = "km", segment = longest, step_range = c(1, 96))
 ```

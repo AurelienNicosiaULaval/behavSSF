@@ -15,7 +15,19 @@ interpretation.
 
 The figures below use a saved run shipped with the package. The code to
 refit it is shown explicitly. Rendering this vignette reads the saved
-fits rather than repeating the full optimisation.
+fits rather than repeating the full optimisation. To draw the figures
+from that run, start here.
+
+``` r
+
+library(behavSSF)
+library(ggplot2)
+library(patchwork)
+ggplot2::theme_set(behavSSF::theme_ssf())
+
+comparison <- readRDS(system.file("extdata", "zebra-state-comparison.rds",
+  package = "behavSSF", mustWork = TRUE))
+```
 
 The comparison fits 32 candidate and split combinations, each with the
 restart budget shown below. Runtime depends on the machine and
@@ -38,9 +50,12 @@ fixed at the beginning of each step.
 
 ``` r
 
-library(behavSSF)
 source(system.file("extdata", "zebra-state-comparison.R",
   package = "behavSSF", mustWork = TRUE))
+```
+
+``` r
+
 choices <- zebra_state_data(seed = 660301L, n_controls = 100L)
 blocks <- ssf_blocks(choices, n_blocks = 3L)
 ```

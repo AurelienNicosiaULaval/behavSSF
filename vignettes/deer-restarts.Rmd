@@ -23,13 +23,18 @@ This vignette uses all 759 steps. The matched comparison with `hmmSSF` in the ar
 
 ## Fit the model from several starting values
 
-```{r setup, message=FALSE}
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(dev.args = list(bg = "white"))
+```
+
+```{r packages, message=FALSE, warning=FALSE}
 library(behavSSF)
 library(ggplot2)
-theme_set(theme_ssf())
-knitr::opts_chunk$set(dev.args = list(bg = "white"))
 library(patchwork)
+ggplot2::theme_set(behavSSF::theme_ssf())
+```
 
+```{r prepare}
 gps <- readRDS(system.file("extdata", "deer-restart-steps.rds",
   package = "behavSSF", mustWork = TRUE))
 steps <- prepare_ssf_steps(gps, density_measure = "area", time = "time_utc")

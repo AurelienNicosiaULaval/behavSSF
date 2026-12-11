@@ -51,13 +51,13 @@ checks their structure and five-second spacing before fitting.
 
 library(behavSSF)
 library(ggplot2)
-theme_set(theme_ssf())
-knitr::opts_chunk$set(dev.args = list(bg = "white"))
 library(patchwork)
 library(stats)
+ggplot2::theme_set(behavSSF::theme_ssf())
+```
 
-knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center",
-                      fig.retina = 2, fig.width = 10.4, dev.args = list(bg = "white"))
+``` r
+
 path <- system.file("extdata", "condor-flight-steps.csv", package = "behavSSF",
                     mustWork = TRUE)
 gps <- utils::read.csv(path)

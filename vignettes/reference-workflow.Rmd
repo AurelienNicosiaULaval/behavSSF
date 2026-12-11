@@ -11,10 +11,6 @@ vignette: >
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
-library(behavSSF)
-library(ggplot2)
-theme_set(theme_ssf())
-knitr::opts_chunk$set(dev.args = list(bg = "white"))
 ```
 
 Fitting estimates the model parameters. Decoding gives a state sequence and
@@ -30,6 +26,8 @@ The package's tests enumerate all eight to verify the likelihood, marginal
 probabilities and most probable path independently of the recursion.
 
 ```{r decoding}
+library(behavSSF)
+
 transition <- matrix(c(.8, .2, .35, .65), 2, byrow = TRUE)
 emissions <- matrix(c(.2, .8, .9, .1, .3, .7), 3, byrow = TRUE)
 decode_states(log(emissions), transition, initial = c(.4, .6))
