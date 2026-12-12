@@ -54,11 +54,34 @@ source(system.file("extdata", "zebra-state-comparison.R",
   package = "behavSSF", mustWork = TRUE))
 ```
 
+The `time` column gives each step’s end time in seconds since the first
+recorded endpoint. Within a segment, successive endpoints are 30 minutes
+apart. Here,
+[`ssf_blocks()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/ssf_blocks.md)
+groups consecutive segments into three blocks with roughly equal numbers
+of observed steps. It keeps each segment intact and returns a block
+number for each segment, named by segment ID.
+
 ``` r
 
 choices <- zebra_state_data(seed = 660301L, n_controls = 100L)
 blocks <- ssf_blocks(choices, n_blocks = 3L)
 ```
+
+We hold out one block at a time and use the other two to calculate
+starting values and fit the models. The blocks differ in size because
+some segments are much longer than others.
+
+| Block | Steps | Segments |
+|------:|------:|---------:|
+|     1 |  1961 |        9 |
+|     2 |  2085 |       15 |
+|     3 |  2329 |        2 |
+
+The model treats each segment as an independent sequence. All three
+blocks come from the same zebra, so we assess prediction on other parts
+of this track. For the middle block, for example, we train on segments
+from both before and after it.
 
 ### Set the control budget
 
@@ -124,26 +147,6 @@ been established. The movement-only sensitivity experiment in the
 article uses a different proposal and does not validate this budget for
 the vegetation models.
 
-The numeric `time` column records the step endpoint in seconds since the
-first endpoint in the prepared track. Consecutive observations within a
-segment are 1,800 seconds (30 minutes) apart.
-[`ssf_blocks()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/ssf_blocks.md)
-follows the order of the observed rows and places the cuts near thirds
-of the step count, keeping each segment whole. Each block is reserved
-once. The other two blocks supply the training data, including all
-starting values.
-
-| Block | Steps | Segments |
-|------:|------:|---------:|
-|     1 |  1961 |        9 |
-|     2 |  2085 |       15 |
-|     3 |  2329 |        2 |
-
-These blocks belong to one animal. They assess prediction on this track,
-not transfer to a new animal. Whole segments are treated as independent
-runs. This split trains on both earlier and later segments; it is not a
-forecast made using past observations alone.
-
 ## Write down what the labels mean
 
 A taxonomy supplies the labels, an ordering and optional rules. The
@@ -192,6 +195,12 @@ terms. The package supplies the radial distribution separately. It
 therefore does not include `step` or `log_step` in this formula.
 
 ## Fit all candidates and reserve each block in turn
+
+The `workers` argument sets how many fits can run at once. The example
+uses the default, `workers = 1L`, so fits run one at a time. For the
+analysis in the paper, we requested up to six at once (`workers = 6L`).
+Parallel fitting is available on macOS and Linux. On Windows, fits run
+one at a time regardless of this setting.
 
 ``` r
 
