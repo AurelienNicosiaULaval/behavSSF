@@ -362,6 +362,7 @@ print.summary_ssf_state_comparison <- function(x, ...) {
 #' @return A list with `steps`, a `crosswalk` table, the majority `mapping`,
 #'   and full-data taxonomy status. `.changed` compares the source label
 #'   with the mapped parent. `.ambiguous` describes the destination fit only.
+#' @seealso [plot_ssf_label_changes()] to explore one destination label.
 #' @export
 compare_ssf_state_labels <- function(comparison, from, to, threshold = .7) {
   if (!inherits(comparison, "ssf_state_comparison")) .stop("Expected an ssf_state_comparison.")
@@ -400,26 +401,33 @@ compare_ssf_state_labels <- function(comparison, from, to, threshold = .7) {
     taxonomy_passed = c(from = aa$accepted, to = ab$accepted))
 }
 
-#' Plot validation scores or changes along the trajectory
+#' Plot validation scores, a trajectory or the origin of a label
 #' @param x An [compare_ssf_states()] result.
-#' @param type Show held-out `scores` or a `track` comparison.
+#' @param type Show held-out `scores`, a `track` comparison or the distribution
+#'   of observed steps across `labels`.
 #' @param reference Optional candidate ID. Scores become paired gains per step
 #'   against that candidate on each identical block, including its family.
-#' @param from,to,threshold Passed to [compare_ssf_state_labels()] for a map.
+#' @param from,to,threshold Passed to [compare_ssf_state_labels()] for a map or label comparison.
 #' @param coords Names of origin x/y and endpoint x/y columns.
 #' @param segment Optional segment IDs to display.
 #' @param step_index Optional observed row indices to display on a map.
 #'   These refer to the complete trajectory before selecting `segment`.
-#' @param ... Reserved for future use.
+#' @param ... For `type = "labels"`, supply `focus` and optional arguments
+#'   to [plot_ssf_label_changes()]. This view uses the entire trajectory.
 #' @return A ggplot object. Failed or missing fold scores are not plotted.
 #'   Inspect `block_scores` and `candidates` for coverage and failure details.
 #' @export
-plot.ssf_state_comparison <- function(x, type = c("scores", "track"), reference = NULL,
+plot.ssf_state_comparison <- function(x, type = c("scores", "track", "labels"), reference = NULL,
     from = NULL, to = NULL, threshold = .7, coords = c("x0", "y0", "x", "y"),
     segment = NULL, step_index = NULL, ...) {
   if (!requireNamespace("ggplot2", quietly = TRUE)) .stop("Install ggplot2 to plot comparisons.")
   type <- match.arg(type)
   .data <- NULL
+  if (type == "labels") {
+    if (!is.null(segment) || !is.null(step_index))
+      .stop("Use type = 'track' to select a segment or step_index.")
+    return(plot_ssf_label_changes(compare_ssf_state_labels(x, from, to, threshold), ...))
+  }
   if (type == "scores") {
     d <- merge(x$block_scores[x$block_scores$screen == "strict", ], x$candidates,
       by = "candidate", suffixes = c("", "_full"))

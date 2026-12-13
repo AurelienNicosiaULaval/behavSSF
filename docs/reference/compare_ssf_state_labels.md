@@ -34,3 +34,8 @@ compare_ssf_state_labels(comparison, from, to, threshold = 0.7)
 A list with `steps`, a `crosswalk` table, the majority `mapping`, and
 full-data taxonomy status. `.changed` compares the source label with the
 mapped parent. `.ambiguous` describes the destination fit only.
+
+## See also
+
+[`plot_ssf_label_changes()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/plot_ssf_label_changes.md)
+to explore one destination label.

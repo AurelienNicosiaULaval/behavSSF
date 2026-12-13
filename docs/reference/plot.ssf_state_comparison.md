@@ -1,6 +1,6 @@
-# Plot validation scores or changes along the trajectory
+# Plot validation scores, a trajectory or the origin of a label
 
-Plot validation scores or changes along the trajectory
+Plot validation scores, a trajectory or the origin of a label
 
 ## Usage
 
@@ -8,7 +8,7 @@ Plot validation scores or changes along the trajectory
 # S3 method for class 'ssf_state_comparison'
 plot(
   x,
-  type = c("scores", "track"),
+  type = c("scores", "track", "labels"),
   reference = NULL,
   from = NULL,
   to = NULL,
@@ -30,7 +30,8 @@ plot(
 
 - type:
 
-  Show held-out `scores` or a `track` comparison.
+  Show held-out `scores`, a `track` comparison or the distribution of
+  observed steps across `labels`.
 
 - reference:
 
@@ -41,7 +42,7 @@ plot(
 
   Passed to
   [`compare_ssf_state_labels()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/compare_ssf_state_labels.md)
-  for a map.
+  for a map or label comparison.
 
 - coords:
 
@@ -58,7 +59,9 @@ plot(
 
 - ...:
 
-  Reserved for future use.
+  For `type = "labels"`, supply `focus` and optional arguments to
+  [`plot_ssf_label_changes()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/plot_ssf_label_changes.md).
+  This view uses the entire trajectory.
 
 ## Value
 

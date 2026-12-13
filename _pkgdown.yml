@@ -29,6 +29,7 @@ reference:
   - compare_ssf_states
   - ssf_blocks
   - compare_ssf_state_labels
+  - plot_ssf_label_changes
   - plot.ssf_state_comparison
   - ssf_taxonomy
   - ssf_contrast

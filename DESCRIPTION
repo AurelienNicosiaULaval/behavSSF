@@ -24,7 +24,7 @@ BugReports: https://github.com/AurelienNicosiaULaval/behavSSF/issues
 License: GPL-3
 Encoding: UTF-8
 Depends: R (>= 4.1.0)
-Imports: stats, parallel
+Imports: stats, parallel, grid
 Suggests: testthat (>= 3.0.0), knitr, rmarkdown, ggplot2, patchwork, ggcircular (>= 0.1.0)
 VignetteBuilder: knitr
 Config/testthat/edition: 3

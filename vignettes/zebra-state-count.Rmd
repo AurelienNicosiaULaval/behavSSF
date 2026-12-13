@@ -371,6 +371,58 @@ every block for both families. This checks sensitivity to the split on
 the same animal. We use three states below because both families show
 this improvement and both three-state fits meet our rules.
 
+## Where do the intermediate steps come from?
+
+Fit a third state and some steps that used to be short or long get a new
+label. Are the two groups still distinguishable? Choose the label you want
+to examine with `focus`. The same call works with your own taxonomy.
+
+```{r label-profiles-gamma, fig.width=7.2, fig.height=8.57, fig.alt="Of 2,604 intermediate steps in the gamma fit, 1,963 were short and 641 were long. The latter have a greater median length and smaller median absolute turn."}
+library(behavSSF)
+library(ggplot2)
+library(ggcircular)
+
+comparison <- readRDS(system.file("extdata", "zebra-state-comparison.rds",
+  package = "behavSSF", mustWork = TRUE))
+
+gamma_plot <- plot(comparison, type = "labels",
+  from = "gamma::length_2", to = "gamma::length_3",
+  focus = "Intermediate", step_scale = 1000, step_unit = "m",
+  title = "Which steps make up the intermediate state?",
+  subtitle = "Hwange zebra     ·     6,375 observed half-hour steps     ·     Gamma model")
+gamma_plot
+```
+
+Read the coloured ribbons from left to right. Of the 2,604 steps labelled
+Intermediate, 1,963 (75.4%) were Short and 641 (24.6%) were Long. The last
+column compares just these two groups. Their median lengths are 107 and
+216 m, respectively. Steps previously labelled Long also turn less, with
+a median absolute turn of 36° compared with 70°.
+
+Each curve describes observed steps with the same Viterbi label. The
+length curves use log10 lengths, with ticks in metres. On the circles,
+zero means straight ahead. The same smoothing is used in all three columns.
+Each curve has unit integral, so use the ribbons to compare counts.
+For the numbers behind the plot, look at `gamma_plot$data`.
+
+### Does the same pattern hold with Weibull lengths?
+
+```{r label-profiles-weibull, fig.width=7.2, fig.height=8.57, fig.alt="The Weibull fit assigns 2,616 steps to Intermediate. Of these, 2,054 were short and 562 were long. The two groups overlap but differ in both length and turning angle."}
+weibull_labels <- compare_ssf_state_labels(comparison,
+  from = "weibull::length_2", to = "weibull::length_3")
+plot_ssf_label_changes(weibull_labels, focus = "Intermediate",
+  step_scale = 1000, step_unit = "m",
+  title = "Which steps make up the intermediate state?",
+  subtitle = "Hwange zebra     ·     6,375 observed half-hour steps     ·     Weibull model")
+```
+
+With Weibull lengths, 2,054 of the 2,616 intermediate steps (78.5%) were
+Short and 562 (21.5%) were Long. Median lengths are 108 and 219 m, and
+median absolute turns are 70° and 32°. In both fits the two groups overlap,
+yet the original label still tells us something about movement within
+the intermediate state. Whether this state corresponds to a distinct
+behaviour would need independent observations.
+
 ## See which steps change label
 
 The intermediate state is partly a subdivision of the former short state.

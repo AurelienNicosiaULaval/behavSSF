@@ -69,8 +69,10 @@ PLOS ONE](https://doi.org/10.1371/journal.pone.0360547)
   : Make consecutive validation blocks without splitting segments
 - [`compare_ssf_state_labels()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/compare_ssf_state_labels.md)
   : Compare step labels between two state counts
+- [`plot_ssf_label_changes()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/plot_ssf_label_changes.md)
+  : Trace the steps assigned to one state across two fits
 - [`plot(`*`<ssf_state_comparison>`*`)`](https://aureliennicosiaulaval.github.io/behavSSF/reference/plot.ssf_state_comparison.md)
-  : Plot validation scores or changes along the trajectory
+  : Plot validation scores, a trajectory or the origin of a label
 - [`ssf_taxonomy()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/ssf_taxonomy.md)
   : Define a configurable state taxonomy
 - [`ssf_contrast()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/ssf_contrast.md)

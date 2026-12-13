@@ -26,3 +26,6 @@ decoded steps. Several fine labels may share a parent. Ties use the label
 order in the source taxonomy. This descriptive mapping is not a biological
 validation or a measure of held-out classification accuracy.
 }
+\seealso{
+\code{\link[=plot_ssf_label_changes]{plot_ssf_label_changes()}} to explore one destination label.
+}

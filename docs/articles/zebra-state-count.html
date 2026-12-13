@@ -619,6 +619,59 @@ this improvement and both three-state fits meet our rules.</p>
 </div>
 </div>
 <div class="section level2">
+<h2 id="where-do-the-intermediate-steps-come-from">Where do the intermediate steps come from?<a class="anchor" aria-label="anchor" href="#where-do-the-intermediate-steps-come-from"></a>
+</h2>
+<p>Fit a third state and some steps that used to be short or long get a
+new label. Are the two groups still distinguishable? Choose the label
+you want to examine with <code>focus</code>. The same call works with
+your own taxonomy.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://aureliennicosiaulaval.github.io/behavSSF/">behavSSF</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org" class="external-link">ggplot2</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/AurelienNicosiaULaval/ggcircular" class="external-link">ggcircular</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"zebra-state-comparison.rds"</span>,</span>
+<span>  package <span class="op">=</span> <span class="st">"behavSSF"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">gamma_plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">comparison</span>, type <span class="op">=</span> <span class="st">"labels"</span>,</span>
+<span>  from <span class="op">=</span> <span class="st">"gamma::length_2"</span>, to <span class="op">=</span> <span class="st">"gamma::length_3"</span>,</span>
+<span>  focus <span class="op">=</span> <span class="st">"Intermediate"</span>, step_scale <span class="op">=</span> <span class="fl">1000</span>, step_unit <span class="op">=</span> <span class="st">"m"</span>,</span>
+<span>  title <span class="op">=</span> <span class="st">"Which steps make up the intermediate state?"</span>,</span>
+<span>  subtitle <span class="op">=</span> <span class="st">"Hwange zebra     ·     6,375 observed half-hour steps     ·     Gamma model"</span><span class="op">)</span></span>
+<span><span class="va">gamma_plot</span></span></code></pre></div>
+<p><img src="zebra-state-count_files/figure-html/label-profiles-gamma-1.png" class="r-plt" alt="Of 2,604 intermediate steps in the gamma fit, 1,963 were short and 641 were long. The latter have a greater median length and smaller median absolute turn." width="100%" style="display: block; margin: auto;"></p>
+<p>Read the coloured ribbons from left to right. Of the 2,604 steps
+labelled Intermediate, 1,963 (75.4%) were Short and 641 (24.6%) were
+Long. The last column compares just these two groups. Their median
+lengths are 107 and 216 m, respectively. Steps previously labelled Long
+also turn less, with a median absolute turn of 36° compared with
+70°.</p>
+<p>Each curve describes observed steps with the same Viterbi label. The
+length curves use log10 lengths, with ticks in metres. On the circles,
+zero means straight ahead. The same smoothing is used in all three
+columns. Each curve has unit integral, so use the ribbons to compare
+counts. For the numbers behind the plot, look at
+<code>gamma_plot$data</code>.</p>
+<div class="section level3">
+<h3 id="does-the-same-pattern-hold-with-weibull-lengths">Does the same pattern hold with Weibull lengths?<a class="anchor" aria-label="anchor" href="#does-the-same-pattern-hold-with-weibull-lengths"></a>
+</h3>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">weibull_labels</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_ssf_state_labels.html">compare_ssf_state_labels</a></span><span class="op">(</span><span class="va">comparison</span>,</span>
+<span>  from <span class="op">=</span> <span class="st">"weibull::length_2"</span>, to <span class="op">=</span> <span class="st">"weibull::length_3"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/plot_ssf_label_changes.html">plot_ssf_label_changes</a></span><span class="op">(</span><span class="va">weibull_labels</span>, focus <span class="op">=</span> <span class="st">"Intermediate"</span>,</span>
+<span>  step_scale <span class="op">=</span> <span class="fl">1000</span>, step_unit <span class="op">=</span> <span class="st">"m"</span>,</span>
+<span>  title <span class="op">=</span> <span class="st">"Which steps make up the intermediate state?"</span>,</span>
+<span>  subtitle <span class="op">=</span> <span class="st">"Hwange zebra     ·     6,375 observed half-hour steps     ·     Weibull model"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="zebra-state-count_files/figure-html/label-profiles-weibull-1.png" class="r-plt" alt="The Weibull fit assigns 2,616 steps to Intermediate. Of these, 2,054 were short and 562 were long. The two groups overlap but differ in both length and turning angle." width="100%" style="display: block; margin: auto;"></p>
+<p>With Weibull lengths, 2,054 of the 2,616 intermediate steps (78.5%)
+were Short and 562 (21.5%) were Long. Median lengths are 108 and 219 m,
+and median absolute turns are 70° and 32°. In both fits the two groups
+overlap, yet the original label still tells us something about movement
+within the intermediate state. Whether this state corresponds to a
+distinct behaviour would need independent observations.</p>
+</div>
+</div>
+<div class="section level2">
 <h2 id="see-which-steps-change-label">See which steps change label<a class="anchor" aria-label="anchor" href="#see-which-steps-change-label"></a>
 </h2>
 <p>The intermediate state is partly a subdivision of the former short
@@ -627,7 +680,7 @@ label is mapped to the two-state label with which it shares the most
 steps. Several new states may share the same parent. This mapping
 describes these fitted sequences; it does not validate the labels
 against behaviour in the field.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">changes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_ssf_state_labels.html">compare_ssf_state_labels</a></span><span class="op">(</span><span class="va">comparison</span>,</span>
 <span>  from <span class="op">=</span> <span class="st">"gamma::length_2"</span>, to <span class="op">=</span> <span class="st">"gamma::length_3"</span>, threshold <span class="op">=</span> <span class="fl">.70</span><span class="op">)</span></span>
 <span><span class="va">changes</span><span class="op">$</span><span class="va">crosswalk</span></span>
@@ -642,7 +695,7 @@ against behaviour in the field.</p>
 Separately, 1417 steps have a largest smoothed probability below 0.70 in
 the three-state fit. This threshold helps read the map; it is not a
 calibrated probability of classification error.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">changes</span><span class="op">$</span><span class="va">steps</span></span>
 <span><span class="co"># Use the 96-step window from the state-count analysis. It was chosen to</span></span>
 <span><span class="co"># show changes while including all three states, not as a representative sample.</span></span>
@@ -689,7 +742,7 @@ requirement. Grassland is the reference level, so the coefficient row is
 <code>habitatwoodland</code>. The rule requires the upper end of its
 usual two-sided 95% Wald interval to lie below zero in the long
 state.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">length_and_woodland</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssf_taxonomy.html">ssf_taxonomy</a></span><span class="op">(</span></span>
 <span>  <span class="st">"length_and_woodland"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Short"</span>, <span class="st">"Intermediate"</span>, <span class="st">"Long"</span><span class="op">)</span>,</span>
 <span>  formula <span class="op">=</span> <span class="va">selection</span>, order_by <span class="op">=</span> <span class="st">"mean_step"</span>,</span>
@@ -748,7 +801,7 @@ version 2</a>.</p>
 <p>The rule context contains joint covariance and a table identifying
 each coefficient by its state label and term. This comparison uses the
 covariance between the two persistence coefficients:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="va">comparison</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="st">"gamma::length_3"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assess_taxonomy.html">assess_taxonomy</a></span><span class="op">(</span><span class="va">fit3</span>, <span class="va">taxonomies</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span>, <span class="st">"area"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ssf_contrast.html">ssf_contrast</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">context</span>, <span class="st">"cos_angle"</span>, from <span class="op">=</span> <span class="st">"Short"</span>, to <span class="op">=</span> <span class="st">"Intermediate"</span><span class="op">)</span></span>
@@ -774,7 +827,7 @@ directional persistence, supported by a coefficient contrast.</p>
 illustrates how to write ecological requirements; it is not an
 independent test of these behaviours. The factor <code>habitat</code>
 refers to the endpoint. Grassland is its reference level.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"zebra-ecological-taxonomy.R"</span>,</span>
 <span>  package <span class="op">=</span> <span class="st">"behavSSF"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">zebra_ecological_taxonomy</span></span>
@@ -799,7 +852,7 @@ refers to the endpoint. Grassland is its reference level.</p>
 <span><span class="co">#&gt;                   habitats, travel)$upper &lt; 0))</span></span>
 <span><span class="co">#&gt;         })</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ecology</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assess_taxonomy.html">assess_taxonomy</a></span><span class="op">(</span><span class="va">fit3</span>, <span class="fu">zebra_ecological_taxonomy</span><span class="op">(</span><span class="op">)</span>, convention <span class="op">=</span> <span class="st">"area"</span><span class="op">)</span></span>
 <span><span class="va">ecology</span><span class="op">$</span><span class="va">checks</span></span>
 <span><span class="co">#&gt;                  converged                    hessian </span></span>
@@ -814,7 +867,7 @@ refers to the endpoint. Grassland is its reference level.</p>
 <span><span class="co">#&gt;                       TRUE                       TRUE </span></span>
 <span><span class="co">#&gt; travel_grassland_selection </span></span>
 <span><span class="co">#&gt;                       TRUE</span></span></code></pre></div>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Local movement"</span> <span class="op">=</span> <span class="st">"#784B8B"</span>,</span>
 <span>  <span class="st">"Grassland movement"</span> <span class="op">=</span> <span class="st">"#B6501C"</span>, <span class="st">"Persistent grassland travel"</span> <span class="op">=</span> <span class="st">"#166484"</span><span class="op">)</span></span>
 <span><span class="va">effect_terms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cos_diff_theta_to_target"</span>,</span>
@@ -832,7 +885,7 @@ intervals include zero. We therefore describe grassland selection,
 rather than habitat-directed travelling. Selection of an endpoint
 habitat and orientation towards a target fixed at the start of a step
 are different quantities.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_ssf_states.html">plot_ssf_states</a></span><span class="op">(</span><span class="va">fit3</span>, assessment <span class="op">=</span> <span class="va">ecology</span>, step_scale <span class="op">=</span> <span class="fl">1000</span>, step_unit <span class="op">=</span> <span class="st">"m"</span>,</span>
 <span>  coord_unit <span class="op">=</span> <span class="st">"km"</span>, segment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">fit3</span><span class="op">$</span><span class="va">observations</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  step_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">96</span><span class="op">)</span>, terms <span class="op">=</span> <span class="va">effect_terms</span>, term_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">effect_names</span>, <span class="va">effect_terms</span><span class="op">)</span>,</span>
@@ -846,7 +899,7 @@ taller page.</p>
 <p>The console gives the same covariate estimates and intervals, grouped
 by state. Reference habitats are supplied in the labels below; the
 package does not guess factor coding from coefficient names.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit3</span>, assessment <span class="op">=</span> <span class="va">ecology</span>, term_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">effect_names</span>, <span class="va">effect_terms</span><span class="op">)</span>,</span>
 <span>  step_scale <span class="op">=</span> <span class="fl">1000</span>, step_unit <span class="op">=</span> <span class="st">"m"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Fitted HMM-SSF</span></span>
@@ -911,7 +964,7 @@ your rules.</p>
 set cannot have its own conditional selection effect. It can interact
 with a movement or endpoint term. The <a href="condor-taxonomies.html">condor example</a> uses altitude known at
 the start of a step to modify turning persistence.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ssf_state_contrasts.html">ssf_state_contrasts</a></span><span class="op">(</span><span class="va">fit3</span>, terms <span class="op">=</span> <span class="st">"habitatwoodland"</span>, assessment <span class="op">=</span> <span class="va">ecology</span><span class="op">)</span></span>
 <span><span class="co">#&gt;              term                        from                          to</span></span>
 <span><span class="co">#&gt; 1 habitatwoodland              Local movement Persistent grassland travel</span></span>

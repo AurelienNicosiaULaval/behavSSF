@@ -2,11 +2,11 @@
 % Please edit documentation in R/state-comparison.R
 \name{plot.ssf_state_comparison}
 \alias{plot.ssf_state_comparison}
-\title{Plot validation scores or changes along the trajectory}
+\title{Plot validation scores, a trajectory or the origin of a label}
 \usage{
 \method{plot}{ssf_state_comparison}(
   x,
-  type = c("scores", "track"),
+  type = c("scores", "track", "labels"),
   reference = NULL,
   from = NULL,
   to = NULL,
@@ -20,12 +20,13 @@
 \arguments{
 \item{x}{An \code{\link[=compare_ssf_states]{compare_ssf_states()}} result.}
 
-\item{type}{Show held-out \code{scores} or a \code{track} comparison.}
+\item{type}{Show held-out \code{scores}, a \code{track} comparison or the distribution
+of observed steps across \code{labels}.}
 
 \item{reference}{Optional candidate ID. Scores become paired gains per step
 against that candidate on each identical block, including its family.}
 
-\item{from, to, threshold}{Passed to \code{\link[=compare_ssf_state_labels]{compare_ssf_state_labels()}} for a map.}
+\item{from, to, threshold}{Passed to \code{\link[=compare_ssf_state_labels]{compare_ssf_state_labels()}} for a map or label comparison.}
 
 \item{coords}{Names of origin x/y and endpoint x/y columns.}
 
@@ -34,12 +35,13 @@ against that candidate on each identical block, including its family.}
 \item{step_index}{Optional observed row indices to display on a map.
 These refer to the complete trajectory before selecting \code{segment}.}
 
-\item{...}{Reserved for future use.}
+\item{...}{For \code{type = "labels"}, supply \code{focus} and optional arguments
+to \code{\link[=plot_ssf_label_changes]{plot_ssf_label_changes()}}. This view uses the entire trajectory.}
 }
 \value{
 A ggplot object. Failed or missing fold scores are not plotted.
 Inspect \code{block_scores} and \code{candidates} for coverage and failure details.
 }
 \description{
-Plot validation scores or changes along the trajectory
+Plot validation scores, a trajectory or the origin of a label
 }
