@@ -210,19 +210,48 @@ comparison
 summary(comparison)$block_scores
 ```
 
-For this run, `zebra_state_initializers_extended()` supplies a movement-only fit
-and a start based on groups of observed lengths. Both are calculated again
-inside each training split. The one-state model uses one start. Four-state fits also use training-only perturbations of the two anchors: eight starts for full-track
-fits and four for each held-out training job. For another
-study, omit `initializers` and set `n_starts`, or supply a function using
-training rows only. Choose the start by training likelihood, never by the
-reserved score.
+## Read the comparison
 
-The strict screen requires convergence, a positive Hessian, a maximum
-absolute curvature-scaled gradient no larger than 0.01, agreement between the objective and
-forward calculation within 1e-7, and valid movement parameters. The taxonomy
-is then assessed on the retained full-track fit. Its default checks also
-cover occupancy and self-transition probabilities.
+How well did the model predict where the zebra went? At each held-out step,
+the forward algorithm assigns a probability to the observed endpoint among
+its matched alternatives, averaging over the possible states. We can score
+the prediction without knowing what the animal was doing. The pooled score
+is the mean log probability across all held-out steps. Higher is better.
+
+### Which start was selected?
+
+In `summary(comparison)$block_scores`, the `start` column tells you which
+starting values led to the selected fit. In this example,
+`zebra_state_initializers_extended()` uses only the training data.
+
+* `Movement_fit` starts from a gamma movement model with the same number
+  of states, fitted by exact normalisation without the vegetation term.
+* `Length_groups` ranks the steps by length and divides them into roughly
+  equal groups, one per state. It uses the group means and variances to
+  initialise the length distributions.
+* For four states, `Perturbed_1`, `Perturbed_2` and subsequent starts vary
+  the parameters of these two sets of starting values.
+
+We use one start for one state and two starts for two or three states.
+For four states, we try four starts per training split and eight for the
+full track. To have the package generate starting values for your own
+data, omit `initializers` and set `n_starts`.
+
+### Which fits qualify?
+
+For each screen, the package selects the fit with the highest training
+likelihood among those that pass. Both screens require convergence, a finite
+log likelihood, valid movement parameters, a maximum absolute scaled
+gradient of at most 0.01 and agreement between the objective and the
+forward calculation within `1e-7`.
+
+The `strict` screen also requires a positive definite Hessian of the negative
+log likelihood. With `score_failed_hessian = TRUE`, the `point` screen drops
+that last requirement to check how it affects prediction. Its scores appear
+separately in `point_mean_log_score`. The package still uses the strict
+screen to select the full-track fit for the taxonomy checks.
+
+### Does a third state help?
 
 ```{r candidate-table, echo=FALSE}
 candidates <- comparison$candidates
@@ -240,11 +269,11 @@ knitr::kable(data.frame(Family = candidates$family, States = candidates$states,
   caption = "Strict held-out log-score gains per step, relative to two states of the same family. Missing values mean incomplete block coverage.")
 ```
 
-The score integrates over the hidden states. It is the log probability
-of the observed endpoint among its alternatives, not the proportion of
-correct behavioural labels. Larger scores predict the reserved endpoints
-better. The pooled score weights every step equally and requires all three
-blocks. `comparison$starts` retains every attempt and its failure reason.
+Three states predict the observed endpoints better than two in all three
+blocks for both families. The gains over two states average 0.043 nats per
+step for gamma and 0.041 for Weibull. The table uses each family's own
+two-state fit as its reference. The plot below uses the same two-state
+gamma reference in both panels.
 
 ```{r scores, fig.width=8, fig.height=4.5, fig.alt="Held-out score gains for one to four states, with separate gamma and Weibull panels and one point per reserved block."}
 plot(comparison, reference = "gamma::length_2") +
@@ -257,18 +286,16 @@ plot(comparison, reference = "gamma::length_2") +
     colour = NULL) + theme(legend.position = "bottom")
 ```
 
-The full-track AIC favours four states in both families. Three states improve
-on two in every reserved block, with pooled gains of 0.043 and 0.041 nats per
-step for gamma and Weibull. The eligible gamma four-state fits improve on three
-in every block, by a further 0.0136 nats per step when pooled. The Weibull
-four-state model has no pooled score because one training block has no
-numerically eligible fit at this restart budget.
+### What about a fourth state?
 
-The gamma full-track four-state fit fails the default taxonomy on occupancy
-alone: its rarest state contains 293 steps (4.6%). A 5% cutoff requires at
-least 319 of these 6,375 steps. The Weibull fit passes all default taxonomy
-checks, with 470 steps (7.4%) in its rarest state. These checks describe our
-chosen requirements, not the existence of a fourth biological state.
+Four states give the lowest full-track AIC in both families. For gamma,
+the fourth state improves prediction in every block, by a further 0.0136
+nats per step overall. But the longest-step state accounts for only 293 of
+6,375 decoded steps (4.6%). Our 5% minimum requires at least 319 steps.
+
+The four-state Weibull fit passes the taxonomy checks, with 470 steps
+(7.4%) in its rarest state. It predicts better than three states in block 1
+and worse in block 3. Block 2 has no score.
 
 ```{r occupancy-policy}
 occupancy_policy <- do.call(rbind, lapply(c("gamma", "weibull"), function(family) {
@@ -282,56 +309,67 @@ occupancy_policy <- do.call(rbind, lapply(c("gamma", "weibull"), function(family
 knitr::kable(occupancy_policy)
 ```
 
-At 4%, the gamma taxonomy also passes without changing the fitted model.
-This is a sensitivity check chosen after seeing the result. It is not a
-recommendation to lower the cutoff until a preferred answer passes. Decide
-what occupancy is useful for the ecological question, and report that policy
-along with prediction and numerical stability.
+Lowering the minimum to 4% would admit the gamma fit without changing
+a single fitted coefficient. We tried this after seeing the results.
+Choose a minimum that makes sense for your ecological question before
+comparing the fits.
 
-The table separates fit reliability, the taxonomy decision and prediction.
-Read all three columns before choosing a state count. A higher score can come
-from a model whose uncertainty or proposed labels are poorly supported.
+### Trace a missing score
 
 ```{r four-state-checks, echo=FALSE}
 four <- subset(comparison$candidates, states == 4L)
 knitr::kable(four[c("family", "numerical_passed", "taxonomy_passed",
   "blocks_scored", "mean_log_score", "point_mean_log_score")], digits = 4,
-  caption = "Four-state results. Strict scores require every reserved block.")
+  col.names = c("Family", "Fit passed", "Taxonomy passed", "Blocks", "Strict", "Point"),
+  row.names = FALSE, caption = "Four-state fits and mean log scores per step. Both scores require all three blocks.")
 ```
 
-The main replication attempts eight separate fits for each full-track four-state
-fit and four for each held-out training fit, using training-only anchors
-and perturbations. The
-sensitivity tables record the relative smallest curvature eigenvalue, its
-condition number and the smallest decoded occupancy for every start. The four
-highest likelihood full-track starts per family are inspected through their saved
-state profiles. Their labels are aligned by mean length. Similar likelihoods
-do not by themselves establish stable state coefficients. If nearly equal
-likelihoods come with very different profiles, the labels are not settled.
-Look for a stable pattern that also meets the ecological rules you wrote.
+Why does the four-state Weibull model have no pooled score? Start with
+the `error` column for each block. This example reads the saved fits.
 
-`score_failed_hessian = TRUE` adds a separate point-prediction sensitivity
-analysis. Convergence, the scaled score, objective agreement and kernel
-validity still apply, but the Hessian screen can fail. Those scores remain
-in `point_mean_log_score`; they never replace the strict scores. A failed
-curvature check means the usual coefficient intervals are unavailable. It
-can reflect difficult optimisation or weak identification. This diagnostic
-alone cannot establish which explanation is responsible.
+```{r inspect-block-scores}
+library(behavSSF)
+saved <- readRDS(system.file(
+  "extdata", "zebra-state-comparison.rds",
+  package = "behavSSF", mustWork = TRUE
+))
+scores <- summary(saved)$block_scores
+weibull_scores <- subset(scores, candidate == "weibull::length_4",
+                         select = c(block, screen, start, error, log_score))
+print(weibull_scores, row.names = FALSE)
+```
 
-Four of the forty four-state attempts return errors because their initial
-transition matrices contain zero probabilities. Twenty more do not yield a
-Hessian that can be scaled. These outcomes remain in `comparison$starts`;
-they are not counted as successful optimisations. The remaining sixteen pass
-the strict numerical screen. Only four of these are full-track fits: three
-gamma starts recover the same solution, and one Weibull start passes.
+Both screens show `No eligible training fit` for block 2. To see why,
+look at the four attempts made with that block held out.
 
+```{r inspect-training-starts}
+attempts <- subset(saved$starts,
+                   candidate == "weibull::length_4" & block == 2L,
+                   select = c(start, converged, max_abs_scaled_gradient,
+                              hessian_positive, strict, point))
+print(attempts, row.names = FALSE)
+```
 
-The paper replication also moves the block boundaries from approximately
-one-third and two-thirds to one-quarter and three-quarters of the steps,
-while keeping whole segments. It compares two versus three states again.
-These are sensitivity analyses on the same animal, not independent biological
-replications. The extended refit settings are in the manuscript's
-`replication/compare-zebra-states.R` and `zebra-extra-starts.R`.
+All four rows show `converged = TRUE`. In each row,
+`max_abs_scaled_gradient` is `Inf` because the software could not scale the
+gradient using the Hessian. Both screens require a finite value at most
+0.01. With only two blocks scored, the package reports `NA` for the pooled
+score. This keeps us from comparing averages based on different parts of
+the track.
+
+### Check the sensitivity of the choice
+
+Of the 40 four-state starts across both families, 16 pass the strict checks.
+Four attempts fail because their initial transition matrices contain zeros.
+For 20 others, the Hessian cannot be used to scale the gradient. Of the
+eligible starts, four use the full track. Three gamma starts recover the
+same solution and one Weibull start qualifies.
+
+The replication also uses a different split of 1,418, 2,628 and 2,329
+steps, keeping segments intact. Three states again improve on two in
+every block for both families. This checks sensitivity to the split on
+the same animal. We use three states below because both families show
+this improvement and both three-state fits meet our rules.
 
 ## See which steps change label
 
@@ -434,15 +472,10 @@ state silently.
 
 ## Make the ecological choice
 
-For this track we use three states for the ecological illustration. Their
-full-track fits pass the numerical and length-taxonomy checks, both families
-improve held-out prediction, and their length profiles are similar. Four
-states remain plausible: gamma predicts better but fails our 5% occupancy
-rule, while Weibull passes the full-track taxonomy but lacks one held-out
-score. Many four-state starts also fail the numerical screen. These results
-do not settle the true biological state count. Report these qualifications
-alongside the three-state interpretation. Independent activity observations
-or a second animal would provide evidence that this comparison cannot supply.
+The three labels describe how step lengths differ on this track.
+To interpret them as behaviours we would want independent activity
+observations. A second animal would help us assess whether the same
+patterns recur elsewhere.
 
 For your own data, replace the formula, labels, ordering and rules in the
 example. Keep the comparison blocks fixed across candidates, inspect missing

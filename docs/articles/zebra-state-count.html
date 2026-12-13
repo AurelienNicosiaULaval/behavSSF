@@ -311,21 +311,62 @@ setting.</p>
 <span><span class="op">)</span></span>
 <span><span class="va">comparison</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">comparison</span><span class="op">)</span><span class="op">$</span><span class="va">block_scores</span></span></code></pre></div>
-<p>For this run, <code>zebra_state_initializers_extended()</code>
-supplies a movement-only fit and a start based on groups of observed
-lengths. Both are calculated again inside each training split. The
-one-state model uses one start. Four-state fits also use training-only
-perturbations of the two anchors: eight starts for full-track fits and
-four for each held-out training job. For another study, omit
-<code>initializers</code> and set <code>n_starts</code>, or supply a
-function using training rows only. Choose the start by training
-likelihood, never by the reserved score.</p>
-<p>The strict screen requires convergence, a positive Hessian, a maximum
-absolute curvature-scaled gradient no larger than 0.01, agreement
-between the objective and forward calculation within 1e-7, and valid
-movement parameters. The taxonomy is then assessed on the retained
-full-track fit. Its default checks also cover occupancy and
-self-transition probabilities.</p>
+</div>
+<div class="section level2">
+<h2 id="read-the-comparison">Read the comparison<a class="anchor" aria-label="anchor" href="#read-the-comparison"></a>
+</h2>
+<p>How well did the model predict where the zebra went? At each held-out
+step, the forward algorithm assigns a probability to the observed
+endpoint among its matched alternatives, averaging over the possible
+states. We can score the prediction without knowing what the animal was
+doing. The pooled score is the mean log probability across all held-out
+steps. Higher is better.</p>
+<div class="section level3">
+<h3 id="which-start-was-selected">Which start was selected?<a class="anchor" aria-label="anchor" href="#which-start-was-selected"></a>
+</h3>
+<p>In <code>summary(comparison)$block_scores</code>, the
+<code>start</code> column tells you which starting values led to the
+selected fit. In this example,
+<code>zebra_state_initializers_extended()</code> uses only the training
+data.</p>
+<ul>
+<li>
+<code>Movement_fit</code> starts from a gamma movement model with
+the same number of states, fitted by exact normalisation without the
+vegetation term.</li>
+<li>
+<code>Length_groups</code> ranks the steps by length and divides
+them into roughly equal groups, one per state. It uses the group means
+and variances to initialise the length distributions.</li>
+<li>For four states, <code>Perturbed_1</code>, <code>Perturbed_2</code>
+and subsequent starts vary the parameters of these two sets of starting
+values.</li>
+</ul>
+<p>We use one start for one state and two starts for two or three
+states. For four states, we try four starts per training split and eight
+for the full track. To have the package generate starting values for
+your own data, omit <code>initializers</code> and set
+<code>n_starts</code>.</p>
+</div>
+<div class="section level3">
+<h3 id="which-fits-qualify">Which fits qualify?<a class="anchor" aria-label="anchor" href="#which-fits-qualify"></a>
+</h3>
+<p>For each screen, the package selects the fit with the highest
+training likelihood among those that pass. Both screens require
+convergence, a finite log likelihood, valid movement parameters, a
+maximum absolute scaled gradient of at most 0.01 and agreement between
+the objective and the forward calculation within <code>1e-7</code>.</p>
+<p>The <code>strict</code> screen also requires a positive definite
+Hessian of the negative log likelihood. With
+<code>score_failed_hessian = TRUE</code>, the <code>point</code> screen
+drops that last requirement to check how it affects prediction. Its
+scores appear separately in <code>point_mean_log_score</code>. The
+package still uses the strict screen to select the full-track fit for
+the taxonomy checks.</p>
+</div>
+<div class="section level3">
+<h3 id="does-a-third-state-help">Does a third state help?<a class="anchor" aria-label="anchor" href="#does-a-third-state-help"></a>
+</h3>
 <table class="table">
 <caption>Strict held-out log-score gains per step, relative to two
 states of the same family. Missing values mean incomplete block
@@ -413,12 +454,11 @@ coverage.</caption>
 </tr>
 </tbody>
 </table>
-<p>The score integrates over the hidden states. It is the log
-probability of the observed endpoint among its alternatives, not the
-proportion of correct behavioural labels. Larger scores predict the
-reserved endpoints better. The pooled score weights every step equally
-and requires all three blocks. <code>comparison$starts</code> retains
-every attempt and its failure reason.</p>
+<p>Three states predict the observed endpoints better than two in all
+three blocks for both families. The gains over two states average 0.043
+nats per step for gamma and 0.041 for Weibull. The table uses each
+family’s own two-state fit as its reference. The plot below uses the
+same two-state gamma reference in both panels.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">comparison</span>, reference <span class="op">=</span> <span class="st">"gamma::length_2"</span><span class="op">)</span> <span class="op">+</span></span>
 <span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html" class="external-link">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>length_1 <span class="op">=</span> <span class="st">"#82949d"</span>, length_2 <span class="op">=</span> <span class="st">"#193541"</span>,</span>
@@ -429,19 +469,18 @@ every attempt and its failure reason.</p>
 <span>    subtitle <span class="op">=</span> <span class="st">"Both panels use the two-state gamma fit as their reference"</span>,</span>
 <span>    colour <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html" class="external-link">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="zebra-state-count_files/figure-html/scores-1.png" class="r-plt" alt="Held-out score gains for one to four states, with separate gamma and Weibull panels and one point per reserved block." width="100%" style="display: block; margin: auto;"></p>
-<p>The full-track AIC favours four states in both families. Three states
-improve on two in every reserved block, with pooled gains of 0.043 and
-0.041 nats per step for gamma and Weibull. The eligible gamma four-state
-fits improve on three in every block, by a further 0.0136 nats per step
-when pooled. The Weibull four-state model has no pooled score because
-one training block has no numerically eligible fit at this restart
-budget.</p>
-<p>The gamma full-track four-state fit fails the default taxonomy on
-occupancy alone: its rarest state contains 293 steps (4.6%). A 5% cutoff
-requires at least 319 of these 6,375 steps. The Weibull fit passes all
-default taxonomy checks, with 470 steps (7.4%) in its rarest state.
-These checks describe our chosen requirements, not the existence of a
-fourth biological state.</p>
+</div>
+<div class="section level3">
+<h3 id="what-about-a-fourth-state">What about a fourth state?<a class="anchor" aria-label="anchor" href="#what-about-a-fourth-state"></a>
+</h3>
+<p>Four states give the lowest full-track AIC in both families. For
+gamma, the fourth state improves prediction in every block, by a further
+0.0136 nats per step overall. But the longest-step state accounts for
+only 293 of 6,375 decoded steps (4.6%). Our 5% minimum requires at least
+319 steps.</p>
+<p>The four-state Weibull fit passes the taxonomy checks, with 470 steps
+(7.4%) in its rarest state. It predicts better than three states in
+block 1 and worse in block 3. Block 2 has no score.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">occupancy_policy</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">rbind</span>, <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"gamma"</span>, <span class="st">"weibull"</span><span class="op">)</span>, <span class="kw">function</span><span class="op">(</span><span class="va">family</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">fit</span> <span class="op">&lt;-</span> <span class="va">comparison</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="va">family</span>, <span class="st">"::length_4"</span><span class="op">)</span><span class="op">]</span><span class="op">]</span></span>
@@ -486,39 +525,27 @@ fourth biological state.</p>
 </tr>
 </tbody>
 </table>
-<p>At 4%, the gamma taxonomy also passes without changing the fitted
-model. This is a sensitivity check chosen after seeing the result. It is
-not a recommendation to lower the cutoff until a preferred answer
-passes. Decide what occupancy is useful for the ecological question, and
-report that policy along with prediction and numerical stability.</p>
-<p>The table separates fit reliability, the taxonomy decision and
-prediction. Read all three columns before choosing a state count. A
-higher score can come from a model whose uncertainty or proposed labels
-are poorly supported.</p>
+<p>Lowering the minimum to 4% would admit the gamma fit without changing
+a single fitted coefficient. We tried this after seeing the results.
+Choose a minimum that makes sense for your ecological question before
+comparing the fits.</p>
+</div>
+<div class="section level3">
+<h3 id="trace-a-missing-score">Trace a missing score<a class="anchor" aria-label="anchor" href="#trace-a-missing-score"></a>
+</h3>
 <table class="table">
-<caption>Four-state results. Strict scores require every reserved
-block.</caption>
-<colgroup>
-<col width="3%">
-<col width="8%">
-<col width="18%">
-<col width="17%">
-<col width="14%">
-<col width="15%">
-<col width="22%">
-</colgroup>
+<caption>Four-state fits and mean log scores per step. Both scores
+require all three blocks.</caption>
 <thead><tr class="header">
-<th align="left"></th>
-<th align="left">family</th>
-<th align="left">numerical_passed</th>
-<th align="left">taxonomy_passed</th>
-<th align="right">blocks_scored</th>
-<th align="right">mean_log_score</th>
-<th align="right">point_mean_log_score</th>
+<th align="left">Family</th>
+<th align="left">Fit passed</th>
+<th align="left">Taxonomy passed</th>
+<th align="right">Blocks</th>
+<th align="right">Strict</th>
+<th align="right">Point</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td align="left">4</td>
 <td align="left">gamma</td>
 <td align="left">TRUE</td>
 <td align="left">FALSE</td>
@@ -527,7 +554,6 @@ block.</caption>
 <td align="right">-4.2318</td>
 </tr>
 <tr class="even">
-<td align="left">8</td>
 <td align="left">weibull</td>
 <td align="left">TRUE</td>
 <td align="left">TRUE</td>
@@ -537,40 +563,60 @@ block.</caption>
 </tr>
 </tbody>
 </table>
-<p>The main replication attempts eight separate fits for each full-track
-four-state fit and four for each held-out training fit, using
-training-only anchors and perturbations. The sensitivity tables record
-the relative smallest curvature eigenvalue, its condition number and the
-smallest decoded occupancy for every start. The four highest likelihood
-full-track starts per family are inspected through their saved state
-profiles. Their labels are aligned by mean length. Similar likelihoods
-do not by themselves establish stable state coefficients. If nearly
-equal likelihoods come with very different profiles, the labels are not
-settled. Look for a stable pattern that also meets the ecological rules
-you wrote.</p>
-<p><code>score_failed_hessian = TRUE</code> adds a separate
-point-prediction sensitivity analysis. Convergence, the scaled score,
-objective agreement and kernel validity still apply, but the Hessian
-screen can fail. Those scores remain in
-<code>point_mean_log_score</code>; they never replace the strict scores.
-A failed curvature check means the usual coefficient intervals are
-unavailable. It can reflect difficult optimisation or weak
-identification. This diagnostic alone cannot establish which explanation
-is responsible.</p>
-<p>Four of the forty four-state attempts return errors because their
-initial transition matrices contain zero probabilities. Twenty more do
-not yield a Hessian that can be scaled. These outcomes remain in
-<code>comparison$starts</code>; they are not counted as successful
-optimisations. The remaining sixteen pass the strict numerical screen.
-Only four of these are full-track fits: three gamma starts recover the
-same solution, and one Weibull start passes.</p>
-<p>The paper replication also moves the block boundaries from
-approximately one-third and two-thirds to one-quarter and three-quarters
-of the steps, while keeping whole segments. It compares two versus three
-states again. These are sensitivity analyses on the same animal, not
-independent biological replications. The extended refit settings are in
-the manuscript’s <code>replication/compare-zebra-states.R</code> and
-<code>zebra-extra-starts.R</code>.</p>
+<p>Why does the four-state Weibull model have no pooled score? Start
+with the <code>error</code> column for each block. This example reads
+the saved fits.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://aureliennicosiaulaval.github.io/behavSSF/">behavSSF</a></span><span class="op">)</span></span>
+<span><span class="va">saved</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span></span>
+<span>  <span class="st">"extdata"</span>, <span class="st">"zebra-state-comparison.rds"</span>,</span>
+<span>  package <span class="op">=</span> <span class="st">"behavSSF"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">saved</span><span class="op">)</span><span class="op">$</span><span class="va">block_scores</span></span>
+<span><span class="va">weibull_scores</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">scores</span>, <span class="va">candidate</span> <span class="op">==</span> <span class="st">"weibull::length_4"</span>,</span>
+<span>                         select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">block</span>, <span class="va">screen</span>, <span class="va">start</span>, <span class="va">error</span>, <span class="va">log_score</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">weibull_scores</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;  block screen       start                    error  log_score</span></span>
+<span><span class="co">#&gt;      1 strict Perturbed_1                           -8277.859</span></span>
+<span><span class="co">#&gt;      1  point Perturbed_1                           -8277.859</span></span>
+<span><span class="co">#&gt;      2 strict        &lt;NA&gt; No eligible training fit         NA</span></span>
+<span><span class="co">#&gt;      2  point        &lt;NA&gt; No eligible training fit         NA</span></span>
+<span><span class="co">#&gt;      3 strict Perturbed_2                          -10040.832</span></span>
+<span><span class="co">#&gt;      3  point Perturbed_2                          -10040.832</span></span></code></pre></div>
+<p>Both screens show <code>No eligible training fit</code> for block 2.
+To see why, look at the four attempts made with that block held out.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">attempts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">saved</span><span class="op">$</span><span class="va">starts</span>,</span>
+<span>                   <span class="va">candidate</span> <span class="op">==</span> <span class="st">"weibull::length_4"</span> <span class="op">&amp;</span> <span class="va">block</span> <span class="op">==</span> <span class="fl">2L</span>,</span>
+<span>                   select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">start</span>, <span class="va">converged</span>, <span class="va">max_abs_scaled_gradient</span>,</span>
+<span>                              <span class="va">hessian_positive</span>, <span class="va">strict</span>, <span class="va">point</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">attempts</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span><span class="co">#&gt;          start converged max_abs_scaled_gradient hessian_positive strict point</span></span>
+<span><span class="co">#&gt;   Movement_fit      TRUE                     Inf            FALSE  FALSE FALSE</span></span>
+<span><span class="co">#&gt;  Length_groups      TRUE                     Inf            FALSE  FALSE FALSE</span></span>
+<span><span class="co">#&gt;    Perturbed_1      TRUE                     Inf            FALSE  FALSE FALSE</span></span>
+<span><span class="co">#&gt;    Perturbed_2      TRUE                     Inf            FALSE  FALSE FALSE</span></span></code></pre></div>
+<p>All four rows show <code>converged = TRUE</code>. In each row,
+<code>max_abs_scaled_gradient</code> is <code>Inf</code> because the
+software could not scale the gradient using the Hessian. Both screens
+require a finite value at most 0.01. With only two blocks scored, the
+package reports <code>NA</code> for the pooled score. This keeps us from
+comparing averages based on different parts of the track.</p>
+</div>
+<div class="section level3">
+<h3 id="check-the-sensitivity-of-the-choice">Check the sensitivity of the choice<a class="anchor" aria-label="anchor" href="#check-the-sensitivity-of-the-choice"></a>
+</h3>
+<p>Of the 40 four-state starts across both families, 16 pass the strict
+checks. Four attempts fail because their initial transition matrices
+contain zeros. For 20 others, the Hessian cannot be used to scale the
+gradient. Of the eligible starts, four use the full track. Three gamma
+starts recover the same solution and one Weibull start qualifies.</p>
+<p>The replication also uses a different split of 1,418, 2,628 and 2,329
+steps, keeping segments intact. Three states again improve on two in
+every block for both families. This checks sensitivity to the split on
+the same animal. We use three states below because both families show
+this improvement and both three-state fits meet our rules.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="see-which-steps-change-label">See which steps change label<a class="anchor" aria-label="anchor" href="#see-which-steps-change-label"></a>
@@ -581,7 +627,7 @@ label is mapped to the two-state label with which it shares the most
 steps. Several new states may share the same parent. This mapping
 describes these fitted sequences; it does not validate the labels
 against behaviour in the field.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">changes</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_ssf_state_labels.html">compare_ssf_state_labels</a></span><span class="op">(</span><span class="va">comparison</span>,</span>
 <span>  from <span class="op">=</span> <span class="st">"gamma::length_2"</span>, to <span class="op">=</span> <span class="st">"gamma::length_3"</span>, threshold <span class="op">=</span> <span class="fl">.70</span><span class="op">)</span></span>
 <span><span class="va">changes</span><span class="op">$</span><span class="va">crosswalk</span></span>
@@ -596,7 +642,7 @@ against behaviour in the field.</p>
 Separately, 1417 steps have a largest smoothed probability below 0.70 in
 the three-state fit. This threshold helps read the map; it is not a
 calibrated probability of classification error.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">changes</span><span class="op">$</span><span class="va">steps</span></span>
 <span><span class="co"># Use the 96-step window from the state-count analysis. It was chosen to</span></span>
 <span><span class="co"># show changes while including all three states, not as a representative sample.</span></span>
@@ -643,7 +689,7 @@ requirement. Grassland is the reference level, so the coefficient row is
 <code>habitatwoodland</code>. The rule requires the upper end of its
 usual two-sided 95% Wald interval to lie below zero in the long
 state.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">length_and_woodland</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ssf_taxonomy.html">ssf_taxonomy</a></span><span class="op">(</span></span>
 <span>  <span class="st">"length_and_woodland"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Short"</span>, <span class="st">"Intermediate"</span>, <span class="st">"Long"</span><span class="op">)</span>,</span>
 <span>  formula <span class="op">=</span> <span class="va">selection</span>, order_by <span class="op">=</span> <span class="st">"mean_step"</span>,</span>
@@ -684,16 +730,10 @@ reason to question the label, not to rename the state silently.</p>
 <div class="section level2">
 <h2 id="make-the-ecological-choice">Make the ecological choice<a class="anchor" aria-label="anchor" href="#make-the-ecological-choice"></a>
 </h2>
-<p>For this track we use three states for the ecological illustration.
-Their full-track fits pass the numerical and length-taxonomy checks,
-both families improve held-out prediction, and their length profiles are
-similar. Four states remain plausible: gamma predicts better but fails
-our 5% occupancy rule, while Weibull passes the full-track taxonomy but
-lacks one held-out score. Many four-state starts also fail the numerical
-screen. These results do not settle the true biological state count.
-Report these qualifications alongside the three-state interpretation.
-Independent activity observations or a second animal would provide
-evidence that this comparison cannot supply.</p>
+<p>The three labels describe how step lengths differ on this track. To
+interpret them as behaviours we would want independent activity
+observations. A second animal would help us assess whether the same
+patterns recur elsewhere.</p>
 <p>For your own data, replace the formula, labels, ordering and rules in
 the example. Keep the comparison blocks fixed across candidates, inspect
 missing scores and failed checks, then look at the trajectory before
@@ -708,7 +748,7 @@ version 2</a>.</p>
 <p>The rule context contains joint covariance and a table identifying
 each coefficient by its state label and term. This comparison uses the
 covariance between the two persistence coefficients:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="va">comparison</span><span class="op">$</span><span class="va">fits</span><span class="op">[[</span><span class="st">"gamma::length_3"</span><span class="op">]</span><span class="op">]</span></span>
 <span><span class="va">a</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assess_taxonomy.html">assess_taxonomy</a></span><span class="op">(</span><span class="va">fit3</span>, <span class="va">taxonomies</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span>, <span class="st">"area"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/ssf_contrast.html">ssf_contrast</a></span><span class="op">(</span><span class="va">a</span><span class="op">$</span><span class="va">context</span>, <span class="st">"cos_angle"</span>, from <span class="op">=</span> <span class="st">"Short"</span>, to <span class="op">=</span> <span class="st">"Intermediate"</span><span class="op">)</span></span>
@@ -734,7 +774,7 @@ directional persistence, supported by a coefficient contrast.</p>
 illustrates how to write ecological requirements; it is not an
 independent test of these behaviours. The factor <code>habitat</code>
 refers to the endpoint. Grassland is its reference level.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html" class="external-link">source</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"zebra-ecological-taxonomy.R"</span>,</span>
 <span>  package <span class="op">=</span> <span class="st">"behavSSF"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">zebra_ecological_taxonomy</span></span>
@@ -759,7 +799,7 @@ refers to the endpoint. Grassland is its reference level.</p>
 <span><span class="co">#&gt;                   habitats, travel)$upper &lt; 0))</span></span>
 <span><span class="co">#&gt;         })</span></span>
 <span><span class="co">#&gt; }</span></span></code></pre></div>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ecology</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/assess_taxonomy.html">assess_taxonomy</a></span><span class="op">(</span><span class="va">fit3</span>, <span class="fu">zebra_ecological_taxonomy</span><span class="op">(</span><span class="op">)</span>, convention <span class="op">=</span> <span class="st">"area"</span><span class="op">)</span></span>
 <span><span class="va">ecology</span><span class="op">$</span><span class="va">checks</span></span>
 <span><span class="co">#&gt;                  converged                    hessian </span></span>
@@ -774,7 +814,7 @@ refers to the endpoint. Grassland is its reference level.</p>
 <span><span class="co">#&gt;                       TRUE                       TRUE </span></span>
 <span><span class="co">#&gt; travel_grassland_selection </span></span>
 <span><span class="co">#&gt;                       TRUE</span></span></code></pre></div>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">state_colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Local movement"</span> <span class="op">=</span> <span class="st">"#784B8B"</span>,</span>
 <span>  <span class="st">"Grassland movement"</span> <span class="op">=</span> <span class="st">"#B6501C"</span>, <span class="st">"Persistent grassland travel"</span> <span class="op">=</span> <span class="st">"#166484"</span><span class="op">)</span></span>
 <span><span class="va">effect_terms</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cos_diff_theta_to_target"</span>,</span>
@@ -792,7 +832,7 @@ intervals include zero. We therefore describe grassland selection,
 rather than habitat-directed travelling. Selection of an endpoint
 habitat and orientation towards a target fixed at the start of a step
 are different quantities.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/plot_ssf_states.html">plot_ssf_states</a></span><span class="op">(</span><span class="va">fit3</span>, assessment <span class="op">=</span> <span class="va">ecology</span>, step_scale <span class="op">=</span> <span class="fl">1000</span>, step_unit <span class="op">=</span> <span class="st">"m"</span>,</span>
 <span>  coord_unit <span class="op">=</span> <span class="st">"km"</span>, segment <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">fit3</span><span class="op">$</span><span class="va">observations</span><span class="op">$</span><span class="va">ID</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  step_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">96</span><span class="op">)</span>, terms <span class="op">=</span> <span class="va">effect_terms</span>, term_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">effect_names</span>, <span class="va">effect_terms</span><span class="op">)</span>,</span>
@@ -806,7 +846,7 @@ taller page.</p>
 <p>The console gives the same covariate estimates and intervals, grouped
 by state. Reference habitats are supplied in the labels below; the
 package does not guess factor coding from coefficient names.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">fit3</span>, assessment <span class="op">=</span> <span class="va">ecology</span>, term_labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/setNames.html" class="external-link">setNames</a></span><span class="op">(</span><span class="va">effect_names</span>, <span class="va">effect_terms</span><span class="op">)</span>,</span>
 <span>  step_scale <span class="op">=</span> <span class="fl">1000</span>, step_unit <span class="op">=</span> <span class="st">"m"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Fitted HMM-SSF</span></span>
@@ -871,7 +911,7 @@ your rules.</p>
 set cannot have its own conditional selection effect. It can interact
 with a movement or endpoint term. The <a href="condor-taxonomies.html">condor example</a> uses altitude known at
 the start of a step to modify turning persistence.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/ssf_state_contrasts.html">ssf_state_contrasts</a></span><span class="op">(</span><span class="va">fit3</span>, terms <span class="op">=</span> <span class="st">"habitatwoodland"</span>, assessment <span class="op">=</span> <span class="va">ecology</span><span class="op">)</span></span>
 <span><span class="co">#&gt;              term                        from                          to</span></span>
 <span><span class="co">#&gt; 1 habitatwoodland              Local movement Persistent grassland travel</span></span>
