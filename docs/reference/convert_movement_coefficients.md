@@ -25,3 +25,8 @@ convert_movement_coefficients(coefficients, from, to)
 ## Value
 
 A coefficient matrix in the target measure.
+
+## Details
+
+This coefficient identity requires the unshifted predictor log(r). It
+does not apply to log(r + c) with a positive offset.

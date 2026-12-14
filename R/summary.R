@@ -115,8 +115,7 @@ summary.guided_ssf <- function(object, assessment = NULL, term_labels = NULL,
   states <- data.frame(state = labels, n_steps = counts, fraction = counts / n_steps)
   if (isTRUE(fit$density_measure %in% c("area", "step_angle")) &&
       (!is.null(fit$step_family) || all(c("step", "log_step", "cos_angle") %in% rownames(b)))) {
-    metrics <- movement_metrics(b, fit$density_measure, fit$step_family,
-      if (is.null(fit$step_max)) Inf else fit$step_max)
+    metrics <- .fit_movement_metrics(fit)
     states$mean_step <- metrics$mean_step * step_scale
     states$persistence <- metrics$persistence
   }
@@ -143,7 +142,8 @@ summary.guided_ssf <- function(object, assessment = NULL, term_labels = NULL,
     step_unit = step_unit,
     n_steps = n_steps, n_segments = length(unique(fit$observations$ID)),
     normalization = fit$normalization, density_measure = fit$density_measure,
-    step_family = fit$step_family, log_likelihood = fit$log_likelihood, diagnostics = fit$diagnostics
+    step_family = if (isTRUE(is.finite(fit$step_max))) "bounded" else fit$step_family,
+    log_likelihood = fit$log_likelihood, diagnostics = fit$diagnostics
   ), class = "summary_ssf_fit")
 }
 

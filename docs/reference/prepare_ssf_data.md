@@ -21,7 +21,9 @@ prepare_ssf_data(
   time = NULL,
   density_measure = c("unspecified", "area", "step_angle"),
   expected_interval = NULL,
-  step_max = Inf
+  step_max = Inf,
+  step_min = 0,
+  log_step_offset = 0
 )
 ```
 
@@ -65,10 +67,36 @@ prepare_ssf_data(
   support. Declare the radius of a common availability disk here. Finite
   support currently uses the canonical importance kernel.
 
+- step_min:
+
+  Lower bound for lengths in the same units as step_max. Zero keeps the
+  usual positive support. A positive bound includes both endpoints.
+  Observations and controls must all lie within the bounds.
+
+- log_step_offset:
+
+  Constant added to length before taking its logarithm. If supplied, the
+  log_step column must agree with log(step + log_step_offset). This
+  offset changes the predictor independently of the sampling limits. A
+  positive offset or lower bound requires a finite step_max and
+  density_measure = "step_angle" with sampled controls.
+
 ## Value
 
 A validated data frame of class `ssf_data`, with standard columns `ID`,
 `stratum`, `obs`, and `w`, and a `.source_row` mapping.
+
+## Bounded distances
+
+For a uniform distance from a to R and uniform direction, use w = 1 / (2
+\* pi \* (R - a)) with step_min = a, step_max = R and the step_angle
+measure. Uniform sampling by area on a disk instead gives w = 1 / (pi \*
+R^2) with the area measure and step_min = 0. The example script in
+`system.file("examples", "prepare-mule-deer.R", package = "behavSSF")`
+uses data.table. Source it to read the deposited deer data with
+`read_mule_deer()` and prepare an individual's table with
+`mule_deer_choices(raw, animal = 4)`. The first read downloads the file
+to data-cache unless you provide a local path.
 
 ## Supplying sampling densities
 

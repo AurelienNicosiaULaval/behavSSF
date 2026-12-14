@@ -20,5 +20,6 @@ An \code{ssf_data} object with converted w and updated density metadata.
 Since dx dy = r dr dtheta, q_area = q_step_angle / r. This function changes
 weights and their metadata together. It does not change covariates or fit a
 model. Use \code{\link[=convert_movement_coefficients]{convert_movement_coefficients()}} for the corresponding change
-of kernel coefficients.
+of kernel coefficients. Keep the original step_angle measure when using
+a positive step_min or log_step_offset.
 }

@@ -53,8 +53,25 @@
 #' @param step_max Upper radial support in step-length units, or Inf for
 #'   unbounded support. Declare the radius of a common availability disk here.
 #'   Finite support currently uses the canonical importance kernel.
+#' @param step_min Lower bound for lengths in the same units as step_max.
+#'   Zero keeps the usual positive support. A positive bound includes both
+#'   endpoints. Observations and controls must all lie within the bounds.
+#' @param log_step_offset Constant added to length before taking its logarithm.
+#'   If supplied, the log_step column must agree with log(step + log_step_offset).
+#'   This offset changes the predictor independently of the sampling limits.
+#'   A positive offset or lower bound requires a finite step_max and
+#'   density_measure = "step_angle" with sampled controls.
 #' @return A validated data frame of class `ssf_data`, with standard columns
 #'   `ID`, `stratum`, `obs`, and `w`, and a `.source_row` mapping.
+#' @section Bounded distances:
+#' For a uniform distance from a to R and uniform direction, use
+#' w = 1 / (2 * pi * (R - a)) with step_min = a, step_max = R and
+#' the step_angle measure. Uniform sampling by area on a disk instead
+#' gives w = 1 / (pi * R^2) with the area measure and step_min = 0.
+#' The example script in `system.file("examples", "prepare-mule-deer.R", package = "behavSSF")`
+#' uses data.table. Source it to read the deposited deer data with `read_mule_deer()`
+#' and prepare an individual's table with `mule_deer_choices(raw, animal = 4)`.
+#' The first read downloads the file to data-cache unless you provide a local path.
 #' @section Supplying sampling densities:
 #' The `weight` column contains the density of the distribution used to draw
 #' controls, evaluated at both observed and control steps. It is separate from
@@ -87,10 +104,10 @@
 prepare_ssf_data <- function(data, id = "ID", stratum = "stratum",
                              observed = "obs", weight = "w", time = NULL,
                              density_measure = c("unspecified", "area", "step_angle"),
-                             expected_interval = NULL, step_max = Inf) {
-  if (!is.numeric(step_max) || length(step_max) != 1L || is.na(step_max) ||
-      step_max <= 0 || step_max == -Inf) .stop("step_max must be positive or Inf.")
+                             expected_interval = NULL, step_max = Inf,
+                             step_min = 0, log_step_offset = 0) {
   density_measure <- match.arg(density_measure)
+  .check_radial_support(step_min, step_max, log_step_offset, density_measure)
   if (!is.null(expected_interval)) {
     .scalar(expected_interval, "expected_interval", .Machine$double.eps)
     if (is.null(time)) .stop("expected_interval requires a time column.")
@@ -151,7 +168,7 @@ prepare_ssf_data <- function(data, id = "ID", stratum = "stratum",
   if ("step" %in% names(out) && !"log_step" %in% names(out)) {
     if (!is.numeric(out$step) || any(!is.finite(out$step)) || any(out$step <= 0))
       .stop("step must be finite and positive to calculate log_step.")
-    out$log_step <- log(out$step)
+    out$log_step <- log(out$step + log_step_offset)
   }
   if ("angle" %in% names(out) && !"cos_angle" %in% names(out)) {
     if (!is.numeric(out$angle) || any(!is.finite(out$angle)))
@@ -161,6 +178,15 @@ prepare_ssf_data <- function(data, id = "ID", stratum = "stratum",
   if (is.finite(step_max) && (!"step" %in% names(out) ||
       any(!is.finite(out$step) | out$step <= 0 | out$step > step_max)))
     .stop("A finite step_max requires every case and control step in (0, step_max].")
+  if (step_min > 0 || log_step_offset > 0) {
+    if (any(out$step < step_min))
+      .stop("Every observed and control step must be at least step_min.")
+    if (!is.numeric(out$log_step) || any(!is.finite(out$log_step)) ||
+        max(abs(out$log_step - log(out$step + log_step_offset))) > 1e-10)
+      .stop("Check log_step against log(step + log_step_offset).")
+    attr(out, "step_min") <- step_min
+    attr(out, "log_step_offset") <- log_step_offset
+  }
   attr(out, "step_max") <- step_max
   class(out) <- c("ssf_data", "data.frame")
   attr(out, "density_measure") <- density_measure
@@ -172,7 +198,8 @@ prepare_ssf_data <- function(data, id = "ID", stratum = "stratum",
 #' Since dx dy = r dr dtheta, q_area = q_step_angle / r. This function changes
 #' weights and their metadata together. It does not change covariates or fit a
 #' model. Use [convert_movement_coefficients()] for the corresponding change
-#' of kernel coefficients.
+#' of kernel coefficients. Keep the original step_angle measure when using
+#' a positive step_min or log_step_offset.
 #'
 #' @param data Validated `ssf_data` with an explicit density measure and
 #'   finite positive `step` values, or observed ssf_steps. For ssf_steps there
@@ -188,6 +215,8 @@ convert_density_measure <- function(data, to) {
   if (is.null(from) || !from %in% c("area", "step_angle"))
     .stop("Annotate the sampling density measure before converting it.")
   if (from == to) return(data)
+  if (!is.null(attr(data, "step_min")))
+    .stop("Keep step_angle for bounded data with step_min or log_step_offset.")
   if (inherits(data,"ssf_steps")) {
     attr(data,"density_measure") <- to
     return(data)
@@ -209,6 +238,8 @@ convert_density_measure <- function(data, to) {
 #' This conversion preserves the underlying spatial model when proposal
 #' densities are also converted with [convert_density_measure()].
 #'
+#' This coefficient identity requires the unshifted predictor log(r).
+#' It does not apply to log(r + c) with a positive offset.
 #' @param coefficients Numeric coefficient matrix with a unique log_step row.
 #' @param from,to Source and target measures, `"area"` or `"step_angle"`.
 #' @return A coefficient matrix in the target measure.

@@ -3,7 +3,7 @@
 #' For a kernel proportional to exp(beta_step * r + beta_log * log(r)),
 #' the gamma shape is beta_log + 2 for a density with respect to planar area,
 #' and beta_log + 1 for a density with respect to step length and angle.
-#' The rate is -beta_step. On a finite disk this field can be negative;
+#' The rate is -beta_step. On a finite disk this field can be negative and
 #' the moments then describe the bounded radial kernel, not a full-plane
 #' gamma distribution. These are intrinsic, habitat-free kernel summaries;
 #' they are not the marginal distribution under spatially varying habitat.
@@ -21,18 +21,26 @@
 #'   `"step_angle"` for a step-length/angle density. The caller must verify
 #'   consistency with the measure of the sampling density w.
 #' @param step_max Upper radial support, or Inf. With finite support the
-#'   canonical mean and SD are conditional on (0, step_max], and a positive
-#'   linear step coefficient can be valid. Set this in [prepare_ssf_data()].
+#'   canonical mean and SD are conditional on the specified bounds.
+#'   A positive linear step coefficient can be valid.
+#' @inheritParams prepare_ssf_data
+#' @details For bounded step_angle models with a lower bound or an offset,
+#'   the radial kernel is proportional to
+#'   `exp(beta_step * r) * (r + log_step_offset)^beta_log`.
+#'   We integrate over the declared interval. With a positive offset,
+#'   shape and rate are returned as NA. A positive lower bound permits
+#'   exponents that would otherwise be non-integrable at zero.
 #' @param step_family Optional length family supplied to [fit_ssf()].
 #'   Use the named distribution parameters from the fitted coefficient matrix.
 #' @return A data frame with state, shape/rate where applicable, mean/sd step length,
 #'   signed persistence, concentration, and kernel validity.
 #'   Invalid gamma kernels have NA moments, never fabricated finite values.
 #' @export
-movement_metrics <- function(coefficients, convention, step_family = NULL, step_max = Inf) {
-  if (!is.numeric(step_max) || length(step_max) != 1L || is.na(step_max) || step_max <= 0)
-    .stop("step_max must be positive or Inf.")
+movement_metrics <- function(coefficients, convention, step_family = NULL, step_max = Inf,
+                             step_min = 0, log_step_offset = 0) {
   convention <- match.arg(convention, c("area", "step_angle"))
+  .check_radial_support(step_min, step_max, log_step_offset, convention)
+  extended <- step_min > 0 || log_step_offset > 0
   b <- as.matrix(coefficients)
   family <- .step_family(step_family)
   if (!is.null(family)) {
@@ -50,7 +58,13 @@ movement_metrics <- function(coefficients, convention, step_family = NULL, step_
   mu[valid] <- shape[valid] / rate[valid]
   sd[valid] <- sqrt(shape[valid]) / rate[valid]
   if (is.finite(step_max)) {
-    bounded <- .bounded_radial_moments(shape, b["step", ], step_max)
+    bounded <- if (extended)
+      .finite_polar_moments(b["step", ], b["log_step", ], step_min, step_max, log_step_offset)
+    else .bounded_radial_moments(shape, b["step", ], step_max)
+    if (log_step_offset > 0) {
+      shape[] <- NA_real_
+      rate[] <- NA_real_
+    }
     mu <- bounded$mean
     sd <- bounded$sd
     valid <- bounded$valid
@@ -118,8 +132,7 @@ assess_taxonomy <- function(fit, taxonomy, convention = NULL,
   expected <- if (custom) length(taxonomy$labels) else .reference_state_counts[[taxonomy]]
   if (fit$n_states != expected) .stop("taxonomy and fitted state count disagree.")
   if (custom) .check_taxonomy_formula(fit, taxonomy)
-  m <- movement_metrics(fit$coefficients, measure, fit$step_family,
-    if (is.null(fit$step_max)) Inf else fit$step_max)
+  m <- .fit_movement_metrics(fit)
   k <- fit$n_states
   occ <- tabulate(fit$state, nbins = k) / length(fit$state)
   score <- .assessment_score(fit)

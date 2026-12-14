@@ -20,3 +20,7 @@ log_step coefficient is larger by one. All other coefficients are unchanged.
 This conversion preserves the underlying spatial model when proposal
 densities are also converted with \code{\link[=convert_density_measure]{convert_density_measure()}}.
 }
+\details{
+This coefficient identity requires the unshifted predictor log(r).
+It does not apply to log(r + c) with a positive offset.
+}

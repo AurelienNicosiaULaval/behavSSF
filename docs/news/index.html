@@ -39,6 +39,13 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="behavssf-development-version">behavSSF (development version)<a class="anchor" aria-label="anchor" href="#behavssf-development-version"></a></h2>
+<ul><li>For bounded distances with sampled controls, use <code>step_min</code> and <code>step_max</code> to specify which steps are available. Use <code>log_step_offset</code> separately for a predictor such as log(distance + 0.001). With the <code>step_angle</code> measure, state summaries, rankings and ecological checks now use these same limits and predictor.</li>
+<li>The example script <code>examples/prepare-mule-deer.R</code> reads the deposited data and builds one animal’s choice table for the migration example.</li>
+<li>
+<code><a href="../reference/simulate_ssf.html">simulate_ssf()</a></code> rejects bounded fits to avoid simulating beyond the declared support.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="behavssf-020">behavSSF 0.2.0<a class="anchor" aria-label="anchor" href="#behavssf-020"></a></h2>
 <ul><li>First stable GitHub release for the software article. The installation instructions and worked examples use the versioned source archive.</li>
 <li>Includes multiple long runs in <code><a href="../reference/fit_ssf.html">fit_ssf()</a></code> and <code><a href="../reference/fit_guided_ssf.html">fit_guided_ssf()</a></code>, the fitted density measure as the default in <code><a href="../reference/assess_taxonomy.html">assess_taxonomy()</a></code>, and the updated zebra state-count example with 100 proposed controls per step.</li>

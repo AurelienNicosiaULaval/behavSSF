@@ -25,8 +25,7 @@ ssf_state_summary <- function(x, step_scale = 1, step_unit = "input units", asse
   out <- .summarise_ssf(fit, resolved$labels)$states
   out$sd_step <- NA_real_
   if ("mean_step" %in% names(out)) {
-    metrics <- movement_metrics(stats::coef(fit), fit$density_measure, fit$step_family,
-      if (is.null(fit$step_max)) Inf else fit$step_max)
+    metrics <- .fit_movement_metrics(fit)
     out$mean_step <- metrics$mean_step * step_scale
     out$sd_step <- metrics$sd_step * step_scale
   } else {

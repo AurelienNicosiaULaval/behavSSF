@@ -233,6 +233,9 @@ fit_ssf <- function(data, formula = ~ step + log_step + cos_angle, n_states = 2L
   engine <- match.arg(engine)
   normalization <- match.arg(normalization)
   exact <- normalization == "exact"
+  if (!is.null(attr(data, "step_min")) && (exact || family_model ||
+      !identical(attr(data, "density_measure"), "step_angle")))
+    .stop("Use step_min and log_step_offset with the canonical step_angle model and sampled controls.")
   .scalar(n_states, "n_states", 1, 6, TRUE)
   .scalar(n_starts, "n_starts", 1, 10000, TRUE)
   .scalar(n_long, "n_long", 1, n_starts, TRUE)
@@ -453,6 +456,10 @@ fit_ssf <- function(data, formula = ~ step + log_step + cos_angle, n_states = 2L
                 approximation = if (exact) "analytic full-plane normalisation; no controls" else
                   "case included; unweighted numerator; denominator / J",
                 call = user_call)
+    if (!is.null(attr(d$data, "step_min"))) {
+      out$step_min <- attr(d$data, "step_min")
+      out$log_step_offset <- attr(d$data, "log_step_offset")
+    }
     if (family_model) out$step_family <- family
     if (diel) {
       out$transition_coefficients <- z$transition_coefficients

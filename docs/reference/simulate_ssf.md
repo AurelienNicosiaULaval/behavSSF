@@ -70,3 +70,8 @@ simulate_ssf(
 An `ssf_simulations` list with tracks, segment metadata, method and
 seed. Track rows are generated endpoints, not the initial positions.
 Parameters remain fixed; parameter uncertainty is not propagated.
+
+## Details
+
+Simulation requires an unbounded radial kernel. A fit with finite
+step_max is rejected to prevent generating out-of-range steps.

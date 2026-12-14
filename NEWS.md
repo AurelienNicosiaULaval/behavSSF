@@ -1,3 +1,15 @@
+# behavSSF (development version)
+
+* For bounded distances with sampled controls, use `step_min` and
+  `step_max` to specify which steps are available. Use `log_step_offset`
+  separately for a predictor such as log(distance + 0.001). With the
+  `step_angle` measure, state summaries, rankings and ecological checks
+  now use these same limits and predictor.
+* The example script `examples/prepare-mule-deer.R` reads the deposited
+  data and builds one animal's choice table for the migration example.
+* `simulate_ssf()` rejects bounded fits to avoid simulating beyond the
+  declared support.
+
 # behavSSF 0.2.0
 
 * First stable GitHub release for the software article. The installation

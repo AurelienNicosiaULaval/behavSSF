@@ -14,6 +14,8 @@
 #' Hourly effects on the gamma mean apply from the first step.
 #'
 #' @param fit An `ssf_fit` with an explicit density measure and valid kernels.
+#' @details Simulation requires an unbounded radial kernel. A fit with
+#'   finite step_max is rejected to prevent generating out-of-range steps.
 #' @param segments Data frame with unique ID, x, y, bearing and n_steps columns.
 #'   These give starting positions, previous headings, and step counts.
 #'   With daily transitions, include `hour` (0 to 23) for each segment's
@@ -36,6 +38,8 @@ simulate_ssf <- function(fit, segments, n_sims = 1L, target_points = NULL,
                           state_path = NULL, target_term = "cos_diff_theta_to_target",
                           seed = NULL) {
   if (!inherits(fit, "ssf_fit")) .stop("fit must be an ssf_fit object.")
+  if (isTRUE(is.finite(fit$step_max)))
+    .stop("Simulation requires unbounded support. This fit has finite step_max.")
   measure <- fit$density_measure
   if (length(measure) != 1L || !measure %in% c("area", "step_angle"))
     .stop("Simulation requires an explicit fitted density measure.")

@@ -56,3 +56,7 @@ Daily lags from 22 to 26 hours use earlier simulated lengths within
 the same segment.
 Hourly effects on the gamma mean apply from the first step.
 }
+\details{
+Simulation requires an unbounded radial kernel. A fit with
+finite step_max is rejected to prevent generating out-of-range steps.
+}

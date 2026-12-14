@@ -32,8 +32,7 @@ ssf_blocks <- function(data, n_blocks = 3L) {
   point <- is.finite(as.numeric(stats::logLik(fit))) && isTRUE(d$converged) &&
     isTRUE(.assessment_score(fit) <= score_tolerance) &&
     isTRUE(d$objective_agreement <= objective_tolerance) &&
-    all(movement_metrics(stats::coef(fit), fit$density_measure, fit$step_family,
-      if (is.null(fit$step_max)) Inf else fit$step_max)$valid)
+    all(.fit_movement_metrics(fit)$valid)
   c(point = point, strict = point && isTRUE(d$hessian_positive))
 }
 
@@ -213,8 +212,7 @@ compare_ssf_states <- function(data, taxonomies, blocks = ssf_blocks(data),
     for (i in seq_along(fits)) {
       f <- fits[[i]]
       if (inherits(f, "error")) next
-      m <- movement_metrics(stats::coef(f), f$density_measure, f$step_family,
-        if (is.null(f$step_max)) Inf else f$step_max)
+      m <- .fit_movement_metrics(f)
       rank <- match(seq_len(spec$states), order(m$mean_step, na.last = TRUE))
       rank[!is.finite(m$mean_step)] <- NA_integer_
       profiles[[length(profiles) + 1L]] <- data.frame(candidate = spec$candidate,

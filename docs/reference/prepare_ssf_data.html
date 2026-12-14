@@ -72,7 +72,9 @@ before fitting. Prepared choice sets must remain contiguous and case-first.</p>
 <span>  time <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  density_measure <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unspecified"</span>, <span class="st">"area"</span>, <span class="st">"step_angle"</span><span class="op">)</span>,</span>
 <span>  expected_interval <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  step_max <span class="op">=</span> <span class="cn">Inf</span></span>
+<span>  step_max <span class="op">=</span> <span class="cn">Inf</span>,</span>
+<span>  step_min <span class="op">=</span> <span class="fl">0</span>,</span>
+<span>  log_step_offset <span class="op">=</span> <span class="fl">0</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -118,11 +120,38 @@ otherwise the units of the numeric time column. Gaps cause an error.</p></dd>
 unbounded support. Declare the radius of a common availability disk here.
 Finite support currently uses the canonical importance kernel.</p></dd>
 
+
+<dt id="arg-step-min">step_min<a class="anchor" aria-label="anchor" href="#arg-step-min"></a></dt>
+<dd><p>Lower bound for lengths in the same units as step_max.
+Zero keeps the usual positive support. A positive bound includes both
+endpoints. Observations and controls must all lie within the bounds.</p></dd>
+
+
+<dt id="arg-log-step-offset">log_step_offset<a class="anchor" aria-label="anchor" href="#arg-log-step-offset"></a></dt>
+<dd><p>Constant added to length before taking its logarithm.
+If supplied, the log_step column must agree with log(step + log_step_offset).
+This offset changes the predictor independently of the sampling limits.
+A positive offset or lower bound requires a finite step_max and
+density_measure = "step_angle" with sampled controls.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A validated data frame of class <code>ssf_data</code>, with standard columns
 <code>ID</code>, <code>stratum</code>, <code>obs</code>, and <code>w</code>, and a <code>.source_row</code> mapping.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="bounded-distances">Bounded distances<a class="anchor" aria-label="anchor" href="#bounded-distances"></a></h2>
+
+
+<p>For a uniform distance from a to R and uniform direction, use
+w = 1 / (2 * pi * (R - a)) with step_min = a, step_max = R and
+the step_angle measure. Uniform sampling by area on a disk instead
+gives w = 1 / (pi * R^2) with the area measure and step_min = 0.
+The example script in <code>system.file("examples", "prepare-mule-deer.R", package = "behavSSF")</code>
+uses data.table. Source it to read the deposited deer data with <code>read_mule_deer()</code>
+and prepare an individual's table with <code>mule_deer_choices(raw, animal = 4)</code>.
+The first read downloads the file to data-cache unless you provide a local path.</p>
     </div>
     <div class="section level2">
     <h2 id="supplying-sampling-densities">Supplying sampling densities<a class="anchor" aria-label="anchor" href="#supplying-sampling-densities"></a></h2>

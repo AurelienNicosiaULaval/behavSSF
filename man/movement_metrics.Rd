@@ -4,7 +4,14 @@
 \alias{movement_metrics}
 \title{Recover movement summaries under an explicit kernel convention}
 \usage{
-movement_metrics(coefficients, convention, step_family = NULL, step_max = Inf)
+movement_metrics(
+  coefficients,
+  convention,
+  step_family = NULL,
+  step_max = Inf,
+  step_min = 0,
+  log_step_offset = 0
+)
 }
 \arguments{
 \item{coefficients}{A numeric coefficient matrix with rows \code{step},
@@ -18,8 +25,18 @@ consistency with the measure of the sampling density w.}
 Use the named distribution parameters from the fitted coefficient matrix.}
 
 \item{step_max}{Upper radial support, or Inf. With finite support the
-canonical mean and SD are conditional on (0, step_max], and a positive
-linear step coefficient can be valid. Set this in \code{\link[=prepare_ssf_data]{prepare_ssf_data()}}.}
+canonical mean and SD are conditional on the specified bounds.
+A positive linear step coefficient can be valid.}
+
+\item{step_min}{Lower bound for lengths in the same units as step_max.
+Zero keeps the usual positive support. A positive bound includes both
+endpoints. Observations and controls must all lie within the bounds.}
+
+\item{log_step_offset}{Constant added to length before taking its logarithm.
+If supplied, the log_step column must agree with log(step + log_step_offset).
+This offset changes the predictor independently of the sampling limits.
+A positive offset or lower bound requires a finite step_max and
+density_measure = "step_angle" with sampled controls.}
 }
 \value{
 A data frame with state, shape/rate where applicable, mean/sd step length,
@@ -30,7 +47,7 @@ Invalid gamma kernels have NA moments, never fabricated finite values.
 For a kernel proportional to exp(beta_step * r + beta_log * log(r)),
 the gamma shape is beta_log + 2 for a density with respect to planar area,
 and beta_log + 1 for a density with respect to step length and angle.
-The rate is -beta_step. On a finite disk this field can be negative;
+The rate is -beta_step. On a finite disk this field can be negative and
 the moments then describe the bounded radial kernel, not a full-plane
 gamma distribution. These are intrinsic, habitat-free kernel summaries;
 they are not the marginal distribution under spatially varying habitat.
@@ -41,4 +58,12 @@ separate from these baseline summaries.
 The reported concentration is the intrinsic persistence proxy abs(beta_cos).
 With a target-direction effect, use \code{\link[=angular_parameters]{angular_parameters()}} for the full
 conditional angular concentration.
+}
+\details{
+For bounded step_angle models with a lower bound or an offset,
+the radial kernel is proportional to
+\code{exp(beta_step * r) * (r + log_step_offset)^beta_log}.
+We integrate over the declared interval. With a positive offset,
+shape and rate are returned as NA. A positive lower bound permits
+exponents that would otherwise be non-integrable at zero.
 }

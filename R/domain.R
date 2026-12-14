@@ -37,3 +37,60 @@
   }
   list(mean = mean, sd = sd, valid = valid)
 }
+
+# Use the same support for fitting summaries, state labels and comparisons.
+# Missing fields denote the original support in saved fits.
+.fit_movement_metrics <- function(fit) {
+  movement_metrics(fit$coefficients, fit$density_measure, fit$step_family,
+    step_max = if (is.null(fit$step_max)) Inf else fit$step_max,
+    step_min = if (is.null(fit$step_min)) 0 else fit$step_min,
+    log_step_offset = if (is.null(fit$log_step_offset)) 0 else fit$log_step_offset)
+}
+
+.check_radial_support <- function(lower, upper, offset, measure) {
+  .scalar(lower, "step_min", 0)
+  .scalar(offset, "log_step_offset", 0)
+  if (!is.numeric(upper) || length(upper) != 1L || is.na(upper) || upper <= 0)
+    .stop("step_max must be positive or Inf.")
+  if (lower >= upper) .stop("step_min must be smaller than step_max.")
+  if (lower > 0 || offset > 0) {
+    if (measure != "step_angle" || !is.finite(upper))
+      .stop("A positive step_min or log_step_offset requires step_angle and finite step_max.")
+    if (!is.finite(upper + offset) || log(upper + offset) <= log(lower + offset))
+      .stop("The log_step_offset is too large for the declared support.")
+  }
+}
+
+# Integrate in x = log(r + shift) with dr = exp(x) dx. Subtract the
+# maximum log weight on the integration interval to avoid overflow.
+.finite_polar_moments <- function(linear, logcoef, lower, upper, shift) {
+  stopifnot(lower >= 0, upper > lower, is.finite(upper), shift >= 0,
+            lower + shift > 0)
+  bounds <- log(c(lower, upper) + shift)
+  one_state <- function(b, ell) {
+    g <- function(x) b * (exp(x) - shift) + (ell + 1) * x
+    cuts <- bounds
+    if (b < 0 && ell + 1 > 0) {
+      mode <- log(-(ell + 1) / b)
+      if (mode > bounds[1] && mode < bounds[2]) cuts <- sort(c(cuts, mode))
+    }
+    h <- max(g(cuts))
+    integral <- function(power, center = 0) {
+      f <- function(x) exp(g(x) - h) * (exp(x) - shift - center)^power
+      sum(vapply(seq_len(length(cuts) - 1L), function(j) {
+        stats::integrate(f, cuts[j], cuts[j + 1L], rel.tol = 1e-10,
+                         abs.tol = 0, subdivisions = 1000L)$value
+      }, numeric(1)))
+    }
+    den <- integral(0)
+    mu <- integral(1) / den
+    sigma <- sqrt(integral(2, mu) / den)
+    if (!is.finite(mu) || mu < lower || mu > upper || !is.finite(sigma))
+      .stop("Invalid radial moment calculation.")
+    c(mu, sigma)
+  }
+  z <- vapply(seq_along(linear), function(i)
+    tryCatch(one_state(linear[i], logcoef[i]), error = function(e) c(NA_real_, NA_real_)),
+    numeric(2))
+  list(mean = z[1, ], sd = z[2, ], valid = is.finite(z[1, ]) & is.finite(z[2, ]))
+}

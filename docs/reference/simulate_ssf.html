@@ -135,6 +135,11 @@ A fixed path gives a conditional diagnostic, not a full generative check.</p></d
 seed. Track rows are generated endpoints, not the initial positions.
 Parameters remain fixed; parameter uncertainty is not propagated.</p>
     </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>Simulation requires an unbounded radial kernel. A fit with
+finite step_max is rejected to prevent generating out-of-range steps.</p>
+    </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside></div>

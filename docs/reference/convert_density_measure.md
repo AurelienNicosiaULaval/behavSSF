@@ -4,7 +4,8 @@ Since dx dy = r dr dtheta, q_area = q_step_angle / r. This function
 changes weights and their metadata together. It does not change
 covariates or fit a model. Use
 [`convert_movement_coefficients()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/convert_movement_coefficients.md)
-for the corresponding change of kernel coefficients.
+for the corresponding change of kernel coefficients. Keep the original
+step_angle measure when using a positive step_min or log_step_offset.
 
 ## Usage
 
