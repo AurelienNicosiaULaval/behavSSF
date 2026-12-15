@@ -1,9 +1,14 @@
-# behavSSF (development version)
+# behavSSF 0.2.1
 
 * Import a fitted hmmSSF model with `as_ssf_fit()`, or check a taxonomy
   directly with `assess_taxonomy()`. Try `example_hmmssf()` for a red deer
   example with two interpretations of the same fitted states.
-
+* Use `compare_ssf_state_labels()` and `plot_ssf_label_changes()` to see
+  which steps change labels across fits. The Hwange zebra example
+  illustrates this comparison with gamma and Weibull step lengths.
+* The red deer example now shows which rules fail for a three-state
+  taxonomy. The zebra example explains how the validation blocks are
+  formed and when a score is unavailable.
 * For bounded distances with sampled controls, use `step_min` and
   `step_max` to specify which steps are available. Use `log_step_offset`
   separately for a predictor such as log(distance + 0.001). With the
