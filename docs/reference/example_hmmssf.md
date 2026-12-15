@@ -18,11 +18,11 @@ An `hmmSSF` model with its original choice sets restored.
 
 ## Details
 
-The stored fit comes from
-[`hmmSSF::hmmSSF()`](https://rdrr.io/pkg/hmmSSF/man/hmmSSF.html). To
-keep the package small, the function regenerates the original 256
-controls per step from the recorded seed. The parameter estimates and
-Hessian are read from disk. The example needs no network connection.
+We fitted the model with
+[hmmSSF](https://github.com/NJKlappstein/hmmSSF). To keep the package
+small, the function regenerates the original 256 controls per step from
+the recorded seed. The parameter estimates and Hessian are read from
+disk. The example needs no network connection.
 
 ## See also
 

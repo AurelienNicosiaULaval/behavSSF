@@ -5,10 +5,11 @@ articles:
   condor-taxonomies: condor-taxonomies.html
   deer-restarts: deer-restarts.html
   articles/elephant-lag-window: elephant-lag-window.html
+  hmmssf: hmmssf.html
   reference-workflow: reference-workflow.html
   zebra-hwange: zebra-hwange.html
   zebra-state-count: zebra-state-count.html
-last_built: 2026-12-08T19:51Z
+last_built: 2026-12-15T14:08Z
 urls:
   reference: https://aureliennicosiaulaval.github.io/behavSSF/reference
   article: https://aureliennicosiaulaval.github.io/behavSSF/articles

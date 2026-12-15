@@ -27,9 +27,9 @@ as_ssf_fit(
 
 - x:
 
-  A model returned by
-  [`hmmSSF::hmmSSF()`](https://rdrr.io/pkg/hmmSSF/man/hmmSSF.html) or an
-  `ssf_fit`.
+  A model returned by the [hmmSSF fitting
+  function](https://github.com/NJKlappstein/hmmSSF/blob/main/man/hmmSSF.Rd)
+  or an `ssf_fit`.
 
 - ...:
 

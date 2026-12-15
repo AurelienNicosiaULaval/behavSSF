@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">behavSSF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,11 +40,14 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="behavssf-development-version">behavSSF (development version)<a class="anchor" aria-label="anchor" href="#behavssf-development-version"></a></h2>
-<ul><li><p>Import a fitted hmmSSF model with <code><a href="../reference/as_ssf_fit.html">as_ssf_fit()</a></code>, or check a taxonomy directly with <code><a href="../reference/assess_taxonomy.html">assess_taxonomy()</a></code>. Try <code><a href="../reference/example_hmmssf.html">example_hmmssf()</a></code> for a red deer example with two interpretations of the same fitted states.</p></li>
-<li><p>For bounded distances with sampled controls, use <code>step_min</code> and <code>step_max</code> to specify which steps are available. Use <code>log_step_offset</code> separately for a predictor such as log(distance + 0.001). With the <code>step_angle</code> measure, state summaries, rankings and ecological checks now use these same limits and predictor.</p></li>
-<li><p>The example script <code>examples/prepare-mule-deer.R</code> reads the deposited data and builds one animal’s choice table for the migration example.</p></li>
-<li><p><code><a href="../reference/simulate_ssf.html">simulate_ssf()</a></code> rejects bounded fits to avoid simulating beyond the declared support.</p></li>
+<h2 class="pkg-version" data-toc-text="0.2.1" id="behavssf-021">behavSSF 0.2.1<a class="anchor" aria-label="anchor" href="#behavssf-021"></a></h2>
+<ul><li>Import a fitted hmmSSF model with <code><a href="../reference/as_ssf_fit.html">as_ssf_fit()</a></code>, or check a taxonomy directly with <code><a href="../reference/assess_taxonomy.html">assess_taxonomy()</a></code>. Try <code><a href="../reference/example_hmmssf.html">example_hmmssf()</a></code> for a red deer example with two interpretations of the same fitted states.</li>
+<li>Use <code><a href="../reference/compare_ssf_state_labels.html">compare_ssf_state_labels()</a></code> and <code><a href="../reference/plot_ssf_label_changes.html">plot_ssf_label_changes()</a></code> to see which steps change labels across fits. The Hwange zebra example illustrates this comparison with gamma and Weibull step lengths.</li>
+<li>The red deer example now shows which rules fail for a three-state taxonomy. The zebra example explains how the validation blocks are formed and when a score is unavailable.</li>
+<li>For bounded distances with sampled controls, use <code>step_min</code> and <code>step_max</code> to specify which steps are available. Use <code>log_step_offset</code> separately for a predictor such as log(distance + 0.001). With the <code>step_angle</code> measure, state summaries, rankings and ecological checks now use these same limits and predictor.</li>
+<li>The example script <code>examples/prepare-mule-deer.R</code> reads the deposited data and builds one animal’s choice table for the migration example.</li>
+<li>
+<code><a href="../reference/simulate_ssf.html">simulate_ssf()</a></code> rejects bounded fits to avoid simulating beyond the declared support.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="behavssf-020">behavSSF 0.2.0<a class="anchor" aria-label="anchor" href="#behavssf-020"></a></h2>

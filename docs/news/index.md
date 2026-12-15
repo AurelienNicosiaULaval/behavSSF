@@ -1,6 +1,6 @@
 # Changelog
 
-## behavSSF (development version)
+## behavSSF 0.2.1
 
 - Import a fitted hmmSSF model with
   [`as_ssf_fit()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/as_ssf_fit.md),
@@ -10,16 +10,22 @@
   [`example_hmmssf()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/example_hmmssf.md)
   for a red deer example with two interpretations of the same fitted
   states.
-
+- Use
+  [`compare_ssf_state_labels()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/compare_ssf_state_labels.md)
+  and
+  [`plot_ssf_label_changes()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/plot_ssf_label_changes.md)
+  to see which steps change labels across fits. The Hwange zebra example
+  illustrates this comparison with gamma and Weibull step lengths.
+- The red deer example now shows which rules fail for a three-state
+  taxonomy. The zebra example explains how the validation blocks are
+  formed and when a score is unavailable.
 - For bounded distances with sampled controls, use `step_min` and
   `step_max` to specify which steps are available. Use `log_step_offset`
   separately for a predictor such as log(distance + 0.001). With the
   `step_angle` measure, state summaries, rankings and ecological checks
   now use these same limits and predictor.
-
 - The example script `examples/prepare-mule-deer.R` reads the deposited
   data and builds one animal’s choice table for the migration example.
-
 - [`simulate_ssf()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/simulate_ssf.md)
   rejects bounded fits to avoid simulating beyond the declared support.
 
