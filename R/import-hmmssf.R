@@ -4,7 +4,9 @@
 #' [assess_taxonomy()]. No optimisation is performed. If you already have an
 #' `ssf_fit`, the function returns it unchanged.
 #'
-#' @param x A model returned by `hmmSSF::hmmSSF()` or an `ssf_fit`.
+#' @param x A model returned by the
+#'   [hmmSSF fitting function](https://github.com/NJKlappstein/hmmSSF/blob/main/man/hmmSSF.Rd)
+#'   or an `ssf_fit`.
 #' @param ... Arguments passed to the method for the fitted model.
 #' @param density_measure The reference measure for the original sampling
 #'   densities in `w`. Use `"area"` for weights per unit area or `"step_angle"`

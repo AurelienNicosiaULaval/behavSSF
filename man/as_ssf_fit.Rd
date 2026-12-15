@@ -19,7 +19,9 @@ as_ssf_fit(x, ...)
 )
 }
 \arguments{
-\item{x}{A model returned by \code{hmmSSF::hmmSSF()} or an \code{ssf_fit}.}
+\item{x}{A model returned by the
+\href{https://github.com/NJKlappstein/hmmSSF/blob/main/man/hmmSSF.Rd}{hmmSSF fitting function}
+or an \code{ssf_fit}.}
 
 \item{...}{Arguments passed to the method for the fitted model.}
 

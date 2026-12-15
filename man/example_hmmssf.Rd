@@ -16,9 +16,9 @@ before fitting. Distances are in kilometres and the proposal densities
 are per unit area. See the bundled \code{deer-restart-steps.md} for credits.
 }
 \details{
-The stored fit comes from \code{hmmSSF::hmmSSF()}. To keep the package
-small, the function regenerates the original 256 controls per step from
-the recorded seed. The parameter estimates and Hessian are read from disk.
+We fitted the model with \href{https://github.com/NJKlappstein/hmmSSF}{hmmSSF}.
+To keep the package small, the function regenerates the original 256
+controls per step from the recorded seed. The parameter estimates and Hessian are read from disk.
 The example needs no network connection.
 }
 \examples{
