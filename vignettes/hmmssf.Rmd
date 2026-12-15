@@ -1,0 +1,66 @@
+---
+title: "Can we call the long steps travelling?"
+output:
+  rmarkdown::html_vignette:
+    self_contained: true
+vignette: >
+  %\VignetteIndexEntry{Can we call the long steps travelling?}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+We used `hmmSSF` to fit a two-state model to the red deer track from
+`amt`. Each step spans about six hours.
+
+## Check the travelling and encamped labels
+
+```{r import, message=FALSE, warning=FALSE}
+library(behavSSF)
+library(ggplot2)
+
+fit_hmm <- example_hmmssf()
+fit <- as_ssf_fit(fit_hmm, density_measure = "area")
+assess_taxonomy(fit, "T_E")
+```
+
+For your own track, replace `fit_hmm` with your fitted `hmmSSF` object.
+Here the sampling densities are per unit area. Use `"step_angle"` if
+yours are per unit step length and angle.
+
+## Try short and long steps on the same fit
+
+The turns in the long-step state are too widely spread to meet the
+travelling rule. For a simpler description, we require the longer mean
+step length to exceed twice the shorter one.
+
+```{r labels}
+short_long <- ssf_taxonomy(
+  "short_long", c("Short steps", "Long steps"),
+  rules = function(s) {
+    mu <- s$metrics[, "mean_step", drop = FALSE]
+    c(length_ratio = mu["Long steps", 1] > 2 * mu["Short steps", 1])
+  }
+)
+check <- assess_taxonomy(fit, short_long)
+states <- ssf_state_summary(fit, assessment = check,
+                            step_scale = 1000, step_unit = "m")
+```
+
+```{r counts, echo=FALSE}
+knitr::kable(states[, c("state", "n_steps", "mean_step")], digits = 0,
+             col.names = c("All 26 segments", "Steps", "Fitted mean length (m)"))
+```
+
+The longer mean is `r round(max(states$mean_step) / min(states$mean_step), 1)`
+times the shorter one. Both checks used the same coefficients and the
+same sequence of states. Only the proposed interpretation changed.
+
+```{r track, fig.width=6.5, fig.height=3.7, dev.args=list(bg="white"), fig.alt="Short steps cluster along the track. Long steps often link these clusters."}
+plot_ssf_states(fit, panel = "track", assessment = check,
+                segment = 12, coord_unit = "km")
+```
+
+The map shows 94 steps in the longest uninterrupted segment. The open
+circle marks its start. We excluded three single-step segments before
+fitting the model. The [red deer example](deer-restarts.html) describes
+how the GPS fixes were prepared.

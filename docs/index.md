@@ -14,6 +14,10 @@ GPS data.
   zebra](https://aureliennicosiaulaval.github.io/behavSSF/articles/zebra-hwange.md).
   Apply the published rules to a GPS track and see which steps are
   labelled travelling, foraging or resting.
+- [Already fitted a model in
+  hmmSSF?](https://aureliennicosiaulaval.github.io/behavSSF/articles/hmmssf.md)
+  Try two sets of labels on the same red deer fit without estimating it
+  again.
 - [Red
   deer](https://aureliennicosiaulaval.github.io/behavSSF/articles/deer-restarts.md).
   Find the steps that change labels between two fitted solutions and see

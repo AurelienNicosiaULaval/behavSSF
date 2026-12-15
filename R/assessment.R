@@ -87,7 +87,10 @@ movement_metrics <- function(coefficients, convention, step_family = NULL, step_
 #' rule out weakly identified states. Inspect state profiles and uncertainty,
 #' and compare independently polished fits with [diagnose_ssf_restarts()].
 #'
-#' @param fit An `ssf_fit` object.
+#' @param fit An `ssf_fit` or a supported `hmmSSF` model. For a single check,
+#'   use `assess_taxonomy(model, "T_E", convention = "area")` if the original
+#'   weights are per unit area. For custom columns, bounded distances, or
+#'   repeated checks, import the fit once with [as_ssf_fit()].
 #' @param taxonomy One of `HDT_F_R`, `T_F_R`, `T_E`, or `Other`, or a
 #'   specification created with [ssf_taxonomy()].
 #' @param convention Optional reference measure for [movement_metrics()].
@@ -111,6 +114,7 @@ assess_taxonomy <- function(fit, taxonomy, convention = NULL,
                             target = "cos_diff_theta_to_target",
                             min_occupancy = 0.05, persistence_bounds = c(0.05, 0.95),
                             min_mean_gap = 0, score_tolerance = 0.01) {
+  if (inherits(fit, "hmmSSF")) fit <- as_ssf_fit(fit, density_measure = convention)
   custom <- inherits(taxonomy, "ssf_taxonomy")
   if (!custom) taxonomy <- match.arg(taxonomy, names(.reference_state_counts))
   if (!inherits(fit, "ssf_fit")) .stop("fit must be an ssf_fit object.")
@@ -176,7 +180,11 @@ assess_taxonomy <- function(fit, taxonomy, convention = NULL,
         sqrt(fit$covariance[index, index])
       target_positive <- is.finite(lower) && lower > 0
     }
-    checks <- c(checks, target_positive = target_positive)
+    if (identical(fit$engine, "hmmSSF") && is.null(fit[["covariance"]])) {
+      checks <- c(checks, target_interval_available = FALSE)
+    } else {
+      checks <- c(checks, target_positive = target_positive)
+    }
   }
   checks[is.na(checks)] <- FALSE
   structure(list(accepted = all(checks), checks = checks, labels = labels, metrics = m,
@@ -328,8 +336,12 @@ print.guided_ssf <- function(x, digits = 3L, assessment = NULL, term_labels = NU
 #' @export
 print.ssf_assessment <- function(x, ...) {
   cat("Taxonomy:", x$taxonomy, "|", if (x$accepted) "accepted" else "rejected", "\n")
-  cat("Labels:", paste(x$labels, collapse = ", "), "\n")
+  cat(if (x$accepted) "Labels:" else "Proposed labels:", paste(x$labels, collapse = ", "), "\n")
   cat("Checks passed:", sum(x$checks), "of", length(x$checks), "\n")
   if (length(x$reasons)) cat("Failed:", paste(x$reasons, collapse = ", "), "\n")
+  if (x$taxonomy %in% c("T_E", "T_F_R", "HDT_F_R") && "direction_order" %in% x$reasons)
+    cat("The longest steps do not meet the directional criterion for travelling.\n")
+  if ("target_interval_available" %in% x$reasons)
+    cat("The target effect could not be assessed because its interval is unavailable.\n")
   invisible(x)
 }

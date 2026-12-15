@@ -11,6 +11,9 @@
 - [When two fits label the same deer track
   differently](https://aureliennicosiaulaval.github.io/behavSSF/articles/deer-restarts.md):
 
+- [Can we call the long steps
+  travelling?](https://aureliennicosiaulaval.github.io/behavSSF/articles/hmmssf.md):
+
 - [Configurable taxonomies for condor
   flight](https://aureliennicosiaulaval.github.io/behavSSF/articles/condor-taxonomies.md):
 

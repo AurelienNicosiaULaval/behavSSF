@@ -1,5 +1,9 @@
 # behavSSF (development version)
 
+* Import a fitted hmmSSF model with `as_ssf_fit()`, or check a taxonomy
+  directly with `assess_taxonomy()`. Try `example_hmmssf()` for a red deer
+  example with two interpretations of the same fitted states.
+
 * For bounded distances with sampled controls, use `step_min` and
   `step_max` to specify which steps are available. Use `log_step_offset`
   separately for a predictor such as log(distance + 0.001). With the

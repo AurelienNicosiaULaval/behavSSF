@@ -63,6 +63,11 @@
 
 .positive_ssf_hessian <- function(h) .ssf_curvature(h)$positive
 
+.ssf_inverse_hessian <- function(h) {
+  scale <- sqrt(diag(h))
+  solve(h / outer(scale, scale)) / outer(scale, scale)
+}
+
 .scaled_ssf_score <- function(working, hessian) {
   if (is.null(hessian) || length(working) != nrow(hessian) ||
       any(!is.finite(hessian)) || any(diag(hessian) <= 0))
@@ -416,10 +421,7 @@ fit_ssf <- function(data, formula = ~ step + log_step + cos_angle, n_states = 2L
     score <- refinement$score
     h <- fit$hessian
     positive <- .positive_ssf_hessian(h)
-    covariance <- if (positive) {
-      scale <- sqrt(diag(h))
-      solve(h / outer(scale, scale)) / outer(scale, scale)
-    } else NULL
+    covariance <- if (positive) .ssf_inverse_hessian(h) else NULL
     if (positive && (exact || family_model)) {
       jacobian <- jacobian_at(fit$par)
       covariance <- if (is.matrix(jacobian)) jacobian %*% covariance %*% t(jacobian) else

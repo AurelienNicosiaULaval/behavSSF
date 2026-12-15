@@ -4,6 +4,7 @@
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/articles/condor-taxonomies.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/articles/deer-restarts.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/articles/elephant-lag-window.html</loc></url>
+<url><loc>https://aureliennicosiaulaval.github.io/behavSSF/articles/hmmssf.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/articles/index.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/articles/reference-workflow.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/articles/zebra-hwange.html</loc></url>
@@ -12,6 +13,7 @@
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/index.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/news/index.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/angular_parameters.html</loc></url>
+<url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/as_ssf_fit.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/assess_taxonomy.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/compare_ssf_solutions.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/compare_ssf_state_labels.html</loc></url>
@@ -21,6 +23,7 @@
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/decode_ssf_diel.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/decode_states.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/diagnose_ssf_restarts.html</loc></url>
+<url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/example_hmmssf.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/fit_guided_ssf.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/fit_ssf.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/generate_ssf_controls.html</loc></url>
@@ -30,6 +33,7 @@
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/plot.ssf_fit.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/plot.ssf_state_comparison.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/plot_ssf_changes.html</loc></url>
+<url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/plot_ssf_label_changes.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/plot_ssf_states.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/prepare_ssf_data.html</loc></url>
 <url><loc>https://aureliennicosiaulaval.github.io/behavSSF/reference/prepare_ssf_steps.html</loc></url>

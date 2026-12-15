@@ -6,6 +6,10 @@
   : Fit a hidden Markov step selection model
 - [`fit_guided_ssf()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/fit_guided_ssf.md)
   : Fit and assess the descending taxonomies of the reference workflow
+- [`as_ssf_fit()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/as_ssf_fit.md)
+  : Use a model fitted with hmmSSF
+- [`example_hmmssf()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/example_hmmssf.md)
+  : Load a red deer model fitted with hmmSSF
 - [`compare_ssf_states()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/compare_ssf_states.md)
   : Compare state taxonomies on held-out trajectory blocks
 - [`ssf_blocks()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/ssf_blocks.md)

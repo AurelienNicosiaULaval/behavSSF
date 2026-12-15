@@ -150,7 +150,9 @@ summary.guided_ssf <- function(object, assessment = NULL, term_labels = NULL,
 # Print a compact ecological reading first; the full summary retains numerical
 # movement parameters and transitions for users who need to inspect the fit.
 .print_ssf_overview <- function(x, digits = 3L) {
-  cat("Fitted HMM-SSF\n")
+  if (identical(x$diagnostics$source, "hmmSSF")) {
+    cat("HMM-SSF imported from hmmSSF (original estimates)\n")
+  } else cat("Fitted HMM-SSF\n")
   cat(nrow(x$states), "state(s) |", format(x$n_steps, big.mark = ","), "decoded steps |",
       x$n_segments, "segment(s)\n")
   cat("Step-length family:", if (is.null(x$step_family)) "gamma" else x$step_family,

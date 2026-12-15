@@ -18,6 +18,7 @@ articles:
   - zebra-hwange
   - zebra-state-count
   - deer-restarts
+  - hmmssf
   - condor-taxonomies
   - articles/elephant-lag-window
   - reference-workflow
@@ -26,6 +27,8 @@ reference:
   contents:
   - fit_ssf
   - fit_guided_ssf
+  - as_ssf_fit
+  - example_hmmssf
   - compare_ssf_states
   - ssf_blocks
   - compare_ssf_state_labels

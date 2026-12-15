@@ -10,6 +10,8 @@ using your own rules, and compare simulated tracks with the GPS data.
 
 - [Hwange zebra](articles/zebra-hwange.html). Apply the published rules to
   a GPS track and see which steps are labelled travelling, foraging or resting.
+- [Already fitted a model in hmmSSF?](articles/hmmssf.html) Try two sets of
+  labels on the same red deer fit without estimating it again.
 - [Red deer](articles/deer-restarts.html). Find the steps that change labels
   between two fitted solutions and see how that changes the share ending in forest.
 - [Andean condor](articles/condor-taxonomies.html). Define a taxonomy for

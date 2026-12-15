@@ -19,7 +19,10 @@ assess_taxonomy(
 \method{print}{ssf_assessment}(x, ...)
 }
 \arguments{
-\item{fit}{An \code{ssf_fit} object.}
+\item{fit}{An \code{ssf_fit} or a supported \code{hmmSSF} model. For a single check,
+use \code{assess_taxonomy(model, "T_E", convention = "area")} if the original
+weights are per unit area. For custom columns, bounded distances, or
+repeated checks, import the fit once with \code{\link[=as_ssf_fit]{as_ssf_fit()}}.}
 
 \item{taxonomy}{One of \code{HDT_F_R}, \code{T_F_R}, \code{T_E}, or \code{Other}, or a
 specification created with \code{\link[=ssf_taxonomy]{ssf_taxonomy()}}.}

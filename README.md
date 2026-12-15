@@ -18,6 +18,13 @@ For the worked-example plots, install the optional graphics packages once
 with `install.packages(c("ggplot2", "patchwork", "ggcircular"))`.
 The source archive for each version is available on the [releases page](https://github.com/AurelienNicosiaULaval/behavSSF/releases).
 
+## Already fitted a model with hmmSSF?
+
+Use `as_ssf_fit()` to bring a two- or three-state model with constant
+transitions into behavSSF. You can try several sets of labels without
+fitting the model again. The [short red deer example](https://aureliennicosiaulaval.github.io/behavSSF/articles/hmmssf.html)
+shows which names the same fit supports.
+
 ## Try it on the Hwange zebra
 
 The package includes the prepared GPS steps from the article. This example fits the guided model, summarises the states and maps the first 48 hours of the longest segment.

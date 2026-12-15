@@ -34,7 +34,11 @@ print(x, ...)
 
 - fit:
 
-  An `ssf_fit` object.
+  An `ssf_fit` or a supported `hmmSSF` model. For a single check, use
+  `assess_taxonomy(model, "T_E", convention = "area")` if the original
+  weights are per unit area. For custom columns, bounded distances, or
+  repeated checks, import the fit once with
+  [`as_ssf_fit()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/as_ssf_fit.md).
 
 - taxonomy:
 

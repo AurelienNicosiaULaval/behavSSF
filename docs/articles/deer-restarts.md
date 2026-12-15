@@ -358,7 +358,7 @@ assessment3
 ```
 
     ## Taxonomy: short_medium_long | rejected
-    ## Labels: Short steps, Medium steps, Long steps
+    ## Proposed labels: Short steps, Medium steps, Long steps
     ## Checks passed: 7 of 9
     ## Failed: transition, long_vs_medium
 
