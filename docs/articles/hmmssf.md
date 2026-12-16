@@ -1,4 +1,4 @@
-# Can we call the long steps travelling?
+# Use a model already fitted with hmmSSF
 
 We used `hmmSSF` to fit a two-state model to the red deer track from
 `amt`. Each step spans about six hours.

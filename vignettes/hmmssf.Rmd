@@ -1,10 +1,10 @@
 ---
-title: "Can we call the long steps travelling?"
+title: "Use a model already fitted with hmmSSF"
 output:
   rmarkdown::html_vignette:
     self_contained: true
 vignette: >
-  %\VignetteIndexEntry{Can we call the long steps travelling?}
+  %\VignetteIndexEntry{Use a model already fitted with hmmSSF}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 ---

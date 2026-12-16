@@ -162,8 +162,8 @@ PLOS ONE](https://doi.org/10.1371/journal.pone.0360547)
 - [When two fits label the same deer track
   differently](https://aureliennicosiaulaval.github.io/behavSSF/articles/deer-restarts.md):
 
-- [Can we call the long steps
-  travelling?](https://aureliennicosiaulaval.github.io/behavSSF/articles/hmmssf.md):
+- [Use a model already fitted with
+  hmmSSF](https://aureliennicosiaulaval.github.io/behavSSF/articles/hmmssf.md):
 
 - [Configurable taxonomies for condor
   flight](https://aureliennicosiaulaval.github.io/behavSSF/articles/condor-taxonomies.md):
