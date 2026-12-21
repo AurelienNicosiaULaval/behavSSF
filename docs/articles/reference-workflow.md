@@ -297,24 +297,54 @@ ecological label.
 
 ## Declare a finite availability disk
 
-For a canonical importance model, pass `step_max` when preparing the
-original case and control rows. Use the same units as `step`:
+Suppose that a step can end anywhere within 3.8 km of its origin. Here
+we simulate 250 choice sets. Each contains 11 points drawn uniformly
+over the disk. The square root in the radius calculation makes the
+density per unit area constant. We give one point in each set the role
+of the observed endpoint, with higher probabilities for short, straight
+steps and denser canopy. The other ten points serve as controls. All
+variables in this example are simulated.
 
 ``` r
 
-choices <- prepare_ssf_data(raw_choices, density_measure = "area", step_max = 3.8)
-fit <- fit_ssf(choices, ~ step + log_step + cos_angle + canopy)
-movement_metrics(coef(fit), "area", step_max = 3.8)
+library(behavSSF)
+library(stats)
+
+set.seed(93)
+radius <- 3.8
+n <- 250L
+m <- 11L
+raw_choices <- data.frame(
+  ID = 1L, stratum = rep(seq_len(n), each = m),
+  w = 1 / (pi * radius^2), step = radius * sqrt(runif(n * m)),
+  angle = runif(n * m, -pi, pi), canopy = runif(n * m)
+)
+weight <- with(raw_choices, exp(-step + 0.6 * cos(angle) + 0.8 * canopy))
+raw_choices$obs <- 0L
+chosen <- vapply(split(seq_along(weight), raw_choices$stratum),
+                 function(i) sample(i, 1L, prob = weight[i]), integer(1L))
+raw_choices$obs[chosen] <- 1L
+choices <- prepare_ssf_data(raw_choices, density_measure = "area",
+                            step_max = radius)
+fit <- fit_ssf(choices, ~ step + log_step + cos_angle + canopy,
+               n_states = 1L, seed = 94)
+movement_metrics(coef(fit), "area", step_max = radius)
+#>   state    shape      rate mean_step   sd_step persistence concentration valid
+#> 1     1 1.825345 0.8655833  1.644251 0.9476963   0.4631493     0.4631493  TRUE
+#>   convention
+#> 1       area
 ```
+
+Use the same distance unit for `step_max` and `step`. The fitted mean
+describes lengths inside the disk at fixed habitat values.
 
 [`assess_taxonomy()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/assess_taxonomy.md)
 and [`summary()`](https://rdrr.io/r/base/summary.html) read that support
 from the fit. A positive linear distance coefficient can be integrable
-on this disk. The package checks the behaviour near zero and uses the
-truncated radial mean for ordering. It holds habitat covariates constant
-when computing that mean. This is not a method for averaging movement
-over an arbitrary habitat polygon. Finite support is currently
-unavailable with explicit step families or exact normalisation.
+on this disk. The package checks the behaviour near zero and orders
+states by their truncated mean lengths. The calculation assumes a disk
+around the step origin. Finite support is currently unavailable with
+explicit step families or exact normalisation.
 
 ## Compare state coefficients within a rule
 

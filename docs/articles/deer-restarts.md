@@ -466,6 +466,7 @@ afterwards, ask to keep them:
 
 check <- diagnose_ssf_restarts(steps, short_long, n_starts = 30L,
   seed = 60200L, keep_rejected = TRUE)
+another_taxonomy <- "T_E"
 rejected <- which(check$restarts$status == "rejected")
 if (length(rejected)) {
   fit <- check$all_fits[[rejected[1L]]]
@@ -473,6 +474,7 @@ if (length(rejected)) {
 }
 ```
 
-Here `another_taxonomy` is a specification you have defined for the same
-state count. Retaining fits uses more memory. A failed optimisation
-still has no fitted object, so its entry is `NULL`.
+Here `"T_E"` tests the travelling and encamped rules. You can substitute
+your own two-state taxonomy. If no fitted solution was rejected, the
+conditional block has nothing to check. Retaining fits uses more memory.
+A failed optimisation leaves a `NULL` entry.

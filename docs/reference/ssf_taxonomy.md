@@ -83,7 +83,7 @@ ssf_taxonomy("step_regimes", c("Short steps", "Long steps"),
 #>
 #> $formula
 #> ~step + log_step + cos_angle
-#> <environment: 0x107a5f078>
+#> <environment: 0x112f2f1c8>
 #>
 #> $default_formula
 #> [1] TRUE
@@ -97,7 +97,7 @@ ssf_taxonomy("step_regimes", c("Short steps", "Long steps"),
 #>     c(length_ratio = s$metrics["Long steps", "mean_step"] > 2 *
 #>         s$metrics["Short steps", "mean_step"])
 #> }
-#> <environment: 0x107a3ca18>
+#> <environment: 0x112f37c20>
 #>
 #> attr(,"class")
 #> [1] "ssf_taxonomy"

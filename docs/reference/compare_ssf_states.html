@@ -15,7 +15,7 @@ and start each independent segment at the fitted stationary distribution."><meta
 
     <a class="navbar-brand me-2" href="../index.html">behavSSF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -157,6 +157,16 @@ scored. <code>taxonomy_passed</code> refers to the full-data fit, not prediction
 Scores are conditional log choice probabilities for importance models,
 or log densities for exact models. Higher is better on identical rows.
 This comparison does not identify a true biological number of states.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
+    <p>The comparison uses the training mean and standard deviation for
+<code>scale(x)</code> in the formula. It also reuses training factor levels.
+A habitat need not occur in every reserved block. The training data
+must still identify every coefficient. Use fixed, row-wise transformations
+or functions that support prediction through <code><a href="https://rdrr.io/r/stats/makepredictcall.html" class="external-link">makepredictcall()</a></code>.
+A custom expression such as <code>I(x - mean(x))</code> can recompute its mean
+on reserved rows. Use <code>scale(x, scale = FALSE)</code> for centring instead.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

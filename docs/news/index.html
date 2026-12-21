@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">behavSSF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,6 +39,13 @@
       <small>Source: <a href="https://github.com/AurelienNicosiaULaval/behavSSF/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.2" id="behavssf-022">behavSSF 0.2.2<a class="anchor" aria-label="anchor" href="#behavssf-022"></a></h2>
+<ul><li>When scoring held-out steps, reuse the training transformation for <code><a href="https://rdrr.io/r/base/scale.html" class="external-link">scale()</a></code> and <code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>, retain factor contrasts and allow a reserved block to contain a single habitat. Fitting still requires identifiable effects.</li>
+<li>Keep choice sets distinct when their identifiers contain dots.</li>
+<li>Reject unsupported formula offsets in sampled fits.</li>
+<li>Show how to build choice sets in a disk and reassess a rejected deer fit in two runnable examples. Explain which zebra segments enter the state-count comparison.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.1" id="behavssf-021">behavSSF 0.2.1<a class="anchor" aria-label="anchor" href="#behavssf-021"></a></h2>
 <ul><li>Import a fitted hmmSSF model with <code><a href="../reference/as_ssf_fit.html">as_ssf_fit()</a></code>, or check a taxonomy directly with <code><a href="../reference/assess_taxonomy.html">assess_taxonomy()</a></code>. Try <code><a href="../reference/example_hmmssf.html">example_hmmssf()</a></code> for a red deer example with two interpretations of the same fitted states.</li>

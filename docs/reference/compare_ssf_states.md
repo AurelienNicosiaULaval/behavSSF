@@ -115,3 +115,14 @@ biologically. A pooled score is NA unless every block was scored.
 are conditional log choice probabilities for importance models, or log
 densities for exact models. Higher is better on identical rows. This
 comparison does not identify a true biological number of states.
+
+## Details
+
+The comparison uses the training mean and standard deviation for
+`scale(x)` in the formula. It also reuses training factor levels. A
+habitat need not occur in every reserved block. The training data must
+still identify every coefficient. Use fixed, row-wise transformations or
+functions that support prediction through
+[`makepredictcall()`](https://rdrr.io/r/stats/makepredictcall.html). A
+custom expression such as `I(x - mean(x))` can recompute its mean on
+reserved rows. Use `scale(x, scale = FALSE)` for centring instead.

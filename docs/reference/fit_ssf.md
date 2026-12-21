@@ -43,13 +43,16 @@ fit_ssf(
 
 - formula:
 
-  One-sided SSF formula. For exact fitting, add `lag_log_step` to
-  estimate a state-specific AR(1) coefficient for the log gamma mean.
-  The previous length is used within a segment, including across state
-  changes. Add any of `lag22_log_step` through `lag26_log_step` with
-  `lag_log_step` and `transition_hour` to include those hourly lags. A
-  lag only contributes when its step is available in the same segment.
-  The absolute lag coefficients sum to less than one in each state.
+  One-sided SSF formula. Formula offsets are unsupported. For sampled
+  controls, record the proposal density in the weight column passed to
+  [`prepare_ssf_data()`](https://aureliennicosiaulaval.github.io/behavSSF/reference/prepare_ssf_data.md).
+  For exact fitting, add `lag_log_step` to estimate a state-specific
+  AR(1) coefficient for the log gamma mean. The previous length is used
+  within a segment, including across state changes. Add any of
+  `lag22_log_step` through `lag26_log_step` with `lag_log_step` and
+  `transition_hour` to include those hourly lags. A lag only contributes
+  when its step is available in the same segment. The absolute lag
+  coefficients sum to less than one in each state.
 
 - n_states:
 

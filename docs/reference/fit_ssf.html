@@ -19,7 +19,7 @@ The start log records errors and warnings for every attempt."><meta property="og
 
     <a class="navbar-brand me-2" href="../index.html">behavSSF</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,7 +94,9 @@ The start log records errors and warnings for every attempt.</p>
 
 
 <dt id="arg-formula">formula<a class="anchor" aria-label="anchor" href="#arg-formula"></a></dt>
-<dd><p>One-sided SSF formula. For exact fitting, add <code>lag_log_step</code>
+<dd><p>One-sided SSF formula. Formula offsets are unsupported.
+For sampled controls, record the proposal density in the weight column
+passed to <code><a href="prepare_ssf_data.html">prepare_ssf_data()</a></code>. For exact fitting, add <code>lag_log_step</code>
 to estimate a state-specific AR(1) coefficient for the log gamma mean.
 The previous length is used within a segment, including across state
 changes. Add any of <code>lag22_log_step</code> through <code>lag26_log_step</code> with
