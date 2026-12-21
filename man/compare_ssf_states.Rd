@@ -82,3 +82,12 @@ among numerically eligible starts is retained before applying the taxonomy.
 The full-data fit supplies the labels. Held-out scores integrate over states
 and start each independent segment at the fitted stationary distribution.
 }
+\details{
+The comparison uses the training mean and standard deviation for
+\code{scale(x)} in the formula. It also reuses training factor levels.
+A habitat need not occur in every reserved block. The training data
+must still identify every coefficient. Use fixed, row-wise transformations
+or functions that support prediction through \code{makepredictcall()}.
+A custom expression such as \code{I(x - mean(x))} can recompute its mean
+on reserved rows. Use \code{scale(x, scale = FALSE)} for centring instead.
+}

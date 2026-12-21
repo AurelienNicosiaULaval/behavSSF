@@ -1,3 +1,14 @@
+# behavSSF 0.2.2
+
+* When scoring held-out steps, reuse the training transformation for
+  `scale()` and `poly()`, retain factor contrasts and allow a reserved block
+  to contain a single habitat. Fitting still requires identifiable effects.
+* Keep choice sets distinct when their identifiers contain dots.
+* Reject unsupported formula offsets in sampled fits.
+* Show how to build choice sets in a disk and reassess a rejected deer
+  fit in two runnable examples. Explain which zebra segments enter the
+  state-count comparison.
+
 # behavSSF 0.2.1
 
 * Import a fitted hmmSSF model with `as_ssf_fit()`, or check a taxonomy

@@ -27,7 +27,9 @@ fit_ssf(
 \item{data}{Case-control data accepted by \code{\link[=prepare_ssf_data]{prepare_ssf_data()}}, or observed
 \code{\link[=prepare_ssf_steps]{prepare_ssf_steps()}} data when normalization is exact.}
 
-\item{formula}{One-sided SSF formula. For exact fitting, add \code{lag_log_step}
+\item{formula}{One-sided SSF formula. Formula offsets are unsupported.
+For sampled controls, record the proposal density in the weight column
+passed to \code{\link[=prepare_ssf_data]{prepare_ssf_data()}}. For exact fitting, add \code{lag_log_step}
 to estimate a state-specific AR(1) coefficient for the log gamma mean.
 The previous length is used within a segment, including across state
 changes. Add any of \code{lag22_log_step} through \code{lag26_log_step} with

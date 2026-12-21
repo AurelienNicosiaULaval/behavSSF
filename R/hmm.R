@@ -152,11 +152,15 @@ decode_states <- function(log_emissions, transition,
 #' @export
 ssf_log_emissions <- function(data, formula, coefficients,
                                normalization = c("importance", "exact"), step_family = NULL) {
-  normalization <- match.arg(normalization)
+  .evaluate_ssf_emissions(data, formula, coefficients, match.arg(normalization), step_family)
+}
+
+.evaluate_ssf_emissions <- function(data, formula, coefficients, normalization,
+                                    step_family, training = NULL) {
   family <- .step_family(step_family)
   exact <- normalization == "exact"
-  d <- if (!is.null(family)) .family_design(data, formula, family, exact) else
-    if (exact) .design_exact(data, formula) else .design(data, formula)
+  d <- if (!is.null(family)) .family_design(data, formula, family, exact, training) else
+    if (exact) .design_exact(data, formula) else .design(data, formula, training = training)
   b <- as.matrix(coefficients)
   if (!is.numeric(b) || nrow(b) != ncol(d$X) || !ncol(b) || any(!is.finite(b)) ||
       !identical(rownames(b), colnames(d$X)))

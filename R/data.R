@@ -131,7 +131,8 @@ prepare_ssf_data <- function(data, id = "ID", stratum = "stratum",
     .stop("observed must contain only 0 and 1.")
   if (!is.numeric(w) || any(!is.finite(w)) || any(w <= 0))
     .stop("Sampling densities must be finite and strictly positive.")
-  keys <- interaction(factor(key_id), factor(key_set), drop = TRUE)
+  # Encode each component before joining. Dots can be part of either ID.
+  keys <- paste(match(key_id, unique(key_id)), match(key_set, unique(key_set)), sep = ":")
   set <- match(keys, unique(keys))
   groups <- split(seq_len(nrow(out)), set)
   counts <- vapply(groups, function(i) sum(obs[i]), numeric(1))
@@ -255,12 +256,34 @@ convert_movement_coefficients <- function(coefficients, from, to) {
   b
 }
 
-.design <- function(data, formula, allow_empty = FALSE) {
+.design <- function(data, formula, allow_empty = FALSE, training = NULL) {
   if (!inherits(data, "ssf_data")) data <- prepare_ssf_data(data)
   if (!inherits(formula, "formula") || length(formula) != 2L)
     .stop("formula must be one-sided, for example ~ step + log_step + cos_angle.")
-  mm <- stats::model.matrix(formula, data = stats::model.frame(
-    formula, data = data, na.action = stats::na.pass))
+  if (length(attr(stats::terms(formula, data = data), "offset")))
+    .stop("Formula offsets are not supported. Supply proposal densities in w.")
+  if (is.null(training)) {
+    frame <- stats::model.frame(formula, data = data, na.action = stats::na.pass)
+  } else {
+    # model.frame records prediction calls for scale(), poly() and splines.
+    # Reuse the training transformation and factor levels for the reserved rows.
+    reference <- stats::model.frame(formula, data = training, na.action = stats::na.pass)
+    fitted_terms <- attr(reference, "terms")
+    frame <- stats::model.frame(fitted_terms, data = data, na.action = stats::na.pass)
+    # Rebuilding factors with xlev alone would discard custom contrasts.
+    for (nm in names(reference)) {
+      ref <- reference[[nm]]
+      if (!is.factor(ref) && !is.character(ref)) next
+      lev <- if (is.factor(ref)) levels(ref) else levels(factor(ref))
+      observed <- as.character(frame[[nm]])
+      if (any(!is.na(observed) & !observed %in% lev))
+        .stop("Reserved data contain a new level for ", nm, ".")
+      aligned <- factor(observed, levels = lev, ordered = is.ordered(ref))
+      attr(aligned, "contrasts") <- attr(ref, "contrasts")
+      frame[[nm]] <- aligned
+    }
+  }
+  mm <- stats::model.matrix(attr(frame, "terms"), data = frame)
   mm <- mm[, colnames(mm) != "(Intercept)", drop = FALSE]
   if ((!allow_empty && !ncol(mm)) || nrow(mm) != nrow(data) || any(!is.finite(mm)))
     .stop("The SSF design must have finite covariates and at least one column.")
@@ -280,7 +303,8 @@ convert_movement_coefficients <- function(coefficients, from, to) {
     .stop("Sampling densities must be finite and strictly positive.")
   if (anyDuplicated(rle(as.character(data$ID[first]))$values))
     .stop("Each segment must occur in one contiguous block of choice sets.")
-  if (ncol(mm)) {
+  # Estimation needs within-set variation. Scoring fixed coefficients does not.
+  if (is.null(training) && ncol(mm)) {
     centered <- mm
     for (i in groups) centered[i, ] <- sweep(mm[i, , drop = FALSE], 2,
                                               colMeans(mm[i, , drop = FALSE]))

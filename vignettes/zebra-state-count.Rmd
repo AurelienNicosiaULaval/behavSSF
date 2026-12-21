@@ -389,7 +389,7 @@ gamma_plot <- plot(comparison, type = "labels",
   from = "gamma::length_2", to = "gamma::length_3",
   focus = "Intermediate", step_scale = 1000, step_unit = "m",
   title = "Which steps make up the intermediate state?",
-  subtitle = "Hwange zebra     ·     6,375 observed half-hour steps     ·     Gamma model")
+  subtitle = "Hwange zebra     \u00b7     6,375 observed half-hour steps     \u00b7     Gamma model")
 gamma_plot
 ```
 
@@ -413,7 +413,7 @@ weibull_labels <- compare_ssf_state_labels(comparison,
 plot_ssf_label_changes(weibull_labels, focus = "Intermediate",
   step_scale = 1000, step_unit = "m",
   title = "Which steps make up the intermediate state?",
-  subtitle = "Hwange zebra     ·     6,375 observed half-hour steps     ·     Weibull model")
+  subtitle = "Hwange zebra     \u00b7     6,375 observed half-hour steps     \u00b7     Weibull model")
 ```
 
 With Weibull lengths, 2,054 of the 2,616 intermediate steps (78.5%) were

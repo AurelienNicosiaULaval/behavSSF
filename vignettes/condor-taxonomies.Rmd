@@ -140,7 +140,7 @@ panels <- ((route | (altitude / uncertainty + plot_layout(heights = c(1.3, 1))))
   plot_layout(guides = "collect")) & theme(legend.position = "bottom")
 panels + plot_annotation(
   title = "The same flight in space and altitude",
-  subtitle = paste("Kuzco ·", nrow(track), "five-second steps ·", track$day[1]),
+  subtitle = paste("Kuzco \u00b7", nrow(track), "five-second steps \u00b7", track$day[1]),
   caption = "GPS data from Keskin et al. (2024), Zenodo 12607008",
   theme = theme_ssf()
 )
@@ -169,7 +169,7 @@ Of the `r sum(classified)` steps with a proxy, `r aligned` align with the corres
 matches <- as.data.frame(agreement)
 names(matches) <- c("state", "proxy", "n")
 matches$share <- ave(matches$n, matches$proxy, FUN = function(x) x / sum(x))
-matches$label <- paste0(round(100 * matches$share), "% · ", matches$n)
+matches$label <- paste0(round(100 * matches$share), "% \u00b7 ", matches$n)
 ggplot(matches, aes(share, proxy, fill = state)) +
   geom_col(width = .55) +
   geom_text(aes(label = label), position = position_stack(vjust = .5),

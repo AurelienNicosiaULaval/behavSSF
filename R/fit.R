@@ -145,7 +145,9 @@
 #'
 #' @param data Case-control data accepted by [prepare_ssf_data()], or observed
 #'   [prepare_ssf_steps()] data when normalization is exact.
-#' @param formula One-sided SSF formula. For exact fitting, add `lag_log_step`
+#' @param formula One-sided SSF formula. Formula offsets are unsupported.
+#'   For sampled controls, record the proposal density in the weight column
+#'   passed to [prepare_ssf_data()]. For exact fitting, add `lag_log_step`
 #'   to estimate a state-specific AR(1) coefficient for the log gamma mean.
 #'   The previous length is used within a segment, including across state
 #'   changes. Add any of `lag22_log_step` through `lag26_log_step` with

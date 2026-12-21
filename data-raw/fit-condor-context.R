@@ -1,7 +1,7 @@
 # Rscript --vanilla path/to/fit-condor.R output-directory
 library(behavSSF)
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) == 1L, packageVersion("behavSSF") == "0.2.1")
+stopifnot(length(args) == 1L, packageVersion("behavSSF") == "0.2.2")
 out <- args[1L]
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 started <- Sys.time()

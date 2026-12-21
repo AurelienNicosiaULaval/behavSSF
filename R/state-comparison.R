@@ -37,10 +37,10 @@ ssf_blocks <- function(data, n_blocks = 3L) {
 }
 
 # Score entire held-out segments, never a decoded state sequence.
-.comparison_score <- function(fit, data) {
+.comparison_score <- function(fit, data, training = NULL) {
   obs <- .comparison_observations(data)
-  emissions <- ssf_log_emissions(data, fit$formula, stats::coef(fit),
-    normalization = fit$normalization, step_family = fit$step_family)
+  emissions <- .evaluate_ssf_emissions(data, fit$formula, stats::coef(fit),
+    normalization = fit$normalization, step_family = fit$step_family, training = training)
   if (fit$normalization == "importance") {
     counts <- tabulate(match(data$stratum, obs$stratum), nrow(obs)) - 1L
     emissions <- emissions - log(counts * obs$w)
@@ -62,6 +62,13 @@ ssf_blocks <- function(data, n_blocks = 3L) {
 #'
 #' @param data Prepared `ssf_data` (importance normalisation) or `ssf_steps`
 #'   (exact normalisation). Segment IDs must be independent uninterrupted runs.
+#' @details The comparison uses the training mean and standard deviation for
+#'   `scale(x)` in the formula. It also reuses training factor levels.
+#'   A habitat need not occur in every reserved block. The training data
+#'   must still identify every coefficient. Use fixed, row-wise transformations
+#'   or functions that support prediction through `makepredictcall()`.
+#'   A custom expression such as `I(x - mean(x))` can recompute its mean
+#'   on reserved rows. Use `scale(x, scale = FALSE)` for centring instead.
 #' @param taxonomies Nonempty list of [ssf_taxonomy()] objects with distinct names.
 #'   The number of labels determines each candidate's state count.
 #' @param blocks Named integer vector assigning each segment to a block.
@@ -248,7 +255,7 @@ compare_ssf_states <- function(data, taxonomies, blocks = ssf_blocks(data),
         segments <- NULL
         if (!is.na(pick)) {
           segments <- tryCatch(.comparison_score(fits[[pick]],
-            data[row_block == job$block, , drop = FALSE]), error = identity)
+            data[row_block == job$block, , drop = FALSE], training = training), error = identity)
           if (inherits(segments, "error")) {
             status$error <- conditionMessage(segments)
             segments <- NULL

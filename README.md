@@ -27,7 +27,10 @@ shows which names the same fit supports.
 
 ## Try it on the Hwange zebra
 
-The package includes the prepared GPS steps from the article. This example fits the guided model, summarises the states and maps the first 48 hours of the longest segment.
+This example fits the guided model to all 6,377 half-hour steps in
+28 segments. It summarises the states and maps the first 48 hours of
+the longest segment. The [state-count comparison](https://aureliennicosiaulaval.github.io/behavSSF/articles/zebra-state-count.html)
+excludes two single-step segments, leaving 6,375 steps in 26 segments.
 
 ```r
 library(behavSSF)
@@ -145,7 +148,11 @@ There is no default convention for the movement summaries or guided workflow. Ch
 
 The convention must agree with the measure used for `w`. Annotate it using `prepare_ssf_data(..., density_measure = "area")` or `"step_angle"`. The guided workflow requires this metadata and converts densities to the requested convention before fitting. `convert_density_measure()` and `convert_movement_coefficients()` perform the paired Jacobian and coefficient conversions. Changing the convention only in `movement_metrics()` does not perform these conversions.
 
-The full generator confirms that the archived zebra weights already contain `dgamma(r, ...)/r` multiplied by the angular density. All 144,753 saved weights match this area density exactly. The article's +2 gamma shape is coherent. A second division by r would be wrong. The initial audit's unresolved warning resulted from not reading this helper; it is corrected here. A nonpositive gamma shape or rate is still flagged for any newly fitted model.
+In the archived zebra example, the sampling density is already expressed
+per unit area. It includes the gamma density divided by the step length,
+multiplied by the angular density. Use these values directly with
+`density_measure = "area"`. Dividing by the length again would change
+the fitted model.
 
 With both persistence and target direction, the conditional angular concentration is the norm of their combined vectors. Use `angular_parameters()`; `abs(beta_cos_angle)` is only the intrinsic persistence proxy used by the reference taxonomy.
 
@@ -171,7 +178,13 @@ Smoothed state probabilities condition on a fitted parameter vector. Wald interv
 
 ## Verification and limits
 
-The test suite checks the recursions against exhaustive path enumeration, a closed-form one-state likelihood, analytic gradients against independent finite differences, coordinate-measure equivalence, angular moments, segment boundaries, extreme finite predictors, invalid inputs, state permutations and ecological rule failures. See the separate audit for the frozen-parameter zebra comparison and executed checks.
+The tests compare state probabilities with exhaustive enumeration on short
+sequences, a one-state likelihood with its closed form, and gradients with
+finite differences. They also cover changes of measure, angular moments,
+segment boundaries, state permutations and the ecological rules.
+For a comparison of candidate state counts, the training data determine
+the scaling in `scale(x)`. A reserved block can contain a single habitat
+as long as its level is known from training.
 
 Use homogeneous transitions by default. Exact two-state fits on hourly
 data can also model daily transitions, daily mean step lengths and lags from
@@ -200,4 +213,6 @@ The original research scripts call the `hmmSSF` package described by Klappstein,
 
 `movement_diagnostics()` compares observable quantities, preserving segment boundaries. It checks that coordinate increments agree with recorded step lengths. Simulated latent states are not treated as equivalent to observed decoded states. Simulation envelopes are conditional on fitted parameters, segment starts and segment lengths; they do not propagate parameter or model-selection uncertainty.
 
-The temporal audit of the archived zebra reference found two extra gaps hidden by repeated counter values. Current sensitivity and generative analyses retain all 6,377 observed steps on 28 independent segments, including two singletons and two 19-step segments. The earlier 26-segment analysis is preserved as a historical reference. Use `expected_interval = 1800` with POSIXct times to reject unnoticed gaps in future 30-minute data.
+For new tracks, check the observation interval before fitting. For example,
+use `expected_interval = 1800` with POSIXct times to flag gaps in a
+half-hour track. Start a new segment after each gap.

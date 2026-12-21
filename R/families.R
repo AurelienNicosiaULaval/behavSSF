@@ -15,7 +15,7 @@
   family
 }
 
-.family_design <- function(data, formula, family, exact) {
+.family_design <- function(data, formula, family, exact, training = NULL) {
   if (!inherits(formula, "formula") || length(formula) != 2L)
     .stop("formula must be one-sided.")
   if (!is.null(attr(data, "step_max")) && is.finite(attr(data, "step_max")))
@@ -42,7 +42,7 @@
       relative_bearing = if (has_target) data$relative_target_bearing else rep(0, nrow(data)),
       target_active = if (has_target) as.double(data$target_active) else rep(0, nrow(data)))
   } else {
-    d <- .design(data, formula, allow_empty = TRUE)
+    d <- .design(data, formula, allow_empty = TRUE, training = training)
   }
   measure <- attr(d$data, "density_measure")
   if (length(measure) != 1L || !measure %in% c("area", "step_angle"))
