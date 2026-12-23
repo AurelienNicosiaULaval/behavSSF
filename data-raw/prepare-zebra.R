@@ -46,5 +46,5 @@ zebra <- data.frame(
 stopifnot(nrow(zebra) == 6377L, sum(boundary) == 28L,
           max(abs(sqrt((zebra$x - zebra$x0)^2 + (zebra$y - zebra$y0)^2) -
                     zebra$step)) < 1e-10)
-saveRDS(zebra, "inst/extdata/hwange-zebra-steps.rds", version = 2)
+saveRDS(zebra, "inst/extdata/hwange-zebra-steps.rds", version = 2, compress = "xz")
 unlink(extract_dir, recursive = TRUE)

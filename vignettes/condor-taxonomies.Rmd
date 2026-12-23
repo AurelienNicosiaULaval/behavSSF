@@ -23,7 +23,7 @@ The CSV loaded below already contains these prepared steps. `prepare_ssf_steps()
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center",
-                      fig.retina = 1.5, fig.width = 10.4, dev.args = list(bg = "white"))
+                      fig.retina = 1.25, fig.width = 10.4, dev.args = list(bg = "white"))
 ```
 
 ```{r packages, message=FALSE, warning=FALSE}

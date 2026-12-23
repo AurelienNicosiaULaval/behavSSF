@@ -15,7 +15,7 @@ table { display: block; max-width: 100%; overflow-x: auto; }
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.align = "center",
-  out.width = "100%", dpi = 100, fig.retina = 1.5, dev.args = list(bg = "white"))
+  out.width = "100%", dpi = 100, fig.retina = 1.25, dev.args = list(bg = "white"))
 ```
 
 Does a third state tell us more about the zebra's movement? We compare one
