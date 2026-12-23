@@ -2,7 +2,7 @@ name: R package checks
 
 on:
   push:
-    branches: [main, 'release/**']
+    branches: [main, 'release/**', cran-readiness]
   pull_request:
 
 permissions:
@@ -10,20 +10,26 @@ permissions:
 
 jobs:
   check:
-    name: ${{ matrix.os }}
+    name: ${{ matrix.os }} (R ${{ matrix.r }})
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-15-intel, windows-latest]
+        r: [release]
+        include:
+          - os: ubuntu-latest
+            r: devel
     env:
+      _R_CHECK_CRAN_INCOMING_REMOTE_: "false"
+      NOT_CRAN: "false"
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v6
       - uses: r-lib/actions/setup-pandoc@v2
       - uses: r-lib/actions/setup-r@v2
         with:
-          r-version: release
+          r-version: ${{ matrix.r }}
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
@@ -31,5 +37,5 @@ jobs:
           needs: check
       - uses: r-lib/actions/check-r-package@v2
         with:
-          args: 'c("--no-manual")'
+          args: 'c("--as-cran", "--no-manual")'
           error-on: '"warning"'

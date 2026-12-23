@@ -1,3 +1,7 @@
+# behavSSF 0.2.3
+
+* Reduce the size of the installed condor and zebra vignettes while keeping all worked examples.
+
 # behavSSF 0.2.2
 
 * When scoring held-out steps, reuse the training transformation for
